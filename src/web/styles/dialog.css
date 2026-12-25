@@ -1,0 +1,165 @@
+.dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(84dvh, 760px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 10px 12px 0 rgba(23, 18, 15, 0.5);
+  overflow: hidden;
+}
+.dialog.wide {
+  width: min(860px, calc(100vw - 28px));
+}
+.dialog::backdrop {
+  background: rgba(23, 18, 15, 0.62);
+}
+.dialog-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px 10px;
+}
+.dialog-head h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.dialog-close {
+  margin-right: -10px;
+  padding: 0 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--red);
+}
+.dialog-body {
+  --side: 24px;
+  padding: 4px var(--side) 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* 키보드로 옮겨 다닐 때 아래 줄에 가리지 않게 한다 */
+  scroll-padding-bottom: 38px;
+}
+/* 글 끝의 빈 줄이 늘 창 아래에 붙어 있다가, 더 있을 때만 그렇다고 알린다. 그래서 글이 들썩이지도 끝에서 가리지도 않는다 */
+.dialog-more {
+  position: sticky;
+  bottom: 0;
+  height: 30px;
+  margin: 0 calc(-1 * var(--side));
+  padding: 3px var(--side) 0;
+  border-top: 2px solid var(--ash);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--paper);
+  visibility: hidden;
+}
+.dialog-more.on {
+  visibility: visible;
+}
+/* 자리는 차지하지 않는다. 화면 배율에 따라 끝에서 1px쯤 모자라게 멈추기도 해서 조금 위에 둔다 */
+.dialog-end {
+  position: relative;
+  top: -3px;
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+@media (max-width: 899px) {
+  .dialog-head {
+    padding: 10px 16px 6px;
+  }
+  .dialog-head h2 {
+    font-size: 22px;
+  }
+  .dialog-body {
+    --side: 16px;
+    padding-top: 2px;
+  }
+  .dialog-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+.dialog-note {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--ash);
+}
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice legend {
+  padding: 0 0 8px;
+  font-weight: 700;
+}
+.choice-row {
+  display: flex;
+  gap: 8px;
+}
+.choice-row label {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--coal);
+  cursor: pointer;
+}
+.choice-row label.on {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.choice-row input {
+  position: absolute;
+  opacity: 0;
+}
+.choice-row label:has(:focus-visible) {
+  outline: 4px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.rules h3 {
+  margin: 20px 0 4px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+}
+.rules dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 18px;
+}
+.rules p + dl {
+  margin-top: 8px;
+}
+.rules dt {
+  font-weight: 700;
+}
+.rules li {
+  padding: 2px 0;
+}
+.rules li b {
+  margin-right: 8px;
+  color: var(--red);
+}

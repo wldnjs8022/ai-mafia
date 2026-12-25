@@ -1,0 +1,31 @@
+{
+  "name": "ai-mafia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 등장인물들이 비밀을 숨기고 서로 속이는 마피아 게임. 끼어들어도 되고 구경만 해도 된다.",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  },
+  "scripts": {
+    "start": "vite build --logLevel warn && node src/server/main.ts",
+    "dev": "node src/server/main.ts --dev",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

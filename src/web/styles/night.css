@@ -1,0 +1,696 @@
+/* 밤. 붉은 하늘은 머리줄 뒤까지 이어지고, 달은 하늘을 채우며, 검은 언덕이 앞을 가린다 */
+.table.night {
+  position: relative;
+  overflow: clip;
+}
+body:has(.table.night) {
+  background: var(--ink);
+}
+.night-main {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  min-height: 0;
+}
+/* 멈추면 밤도 멈춘다. 막 떠오르던 글과 카드는 끝까지 나와야 읽을 수 있다 */
+.still :is(.night-snow g, .glow, .step) {
+  animation-play-state: paused !important;
+}
+
+.night-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.night-snow g {
+  animation: night-fall 26s linear infinite;
+}
+.night-snow g + g {
+  animation-duration: 17s;
+}
+@keyframes night-fall {
+  to {
+    transform: translateY(800px);
+  }
+}
+
+.night-sky {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  padding-bottom: 22px;
+}
+.night-sky.next,
+.night-sky.next .night-moon {
+  cursor: pointer;
+}
+.night-moon {
+  position: absolute;
+  left: 50%;
+  bottom: -150px;
+  height: calc(100% + 232px);
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translateX(-50%);
+}
+
+.night-hill {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  padding: 6px 24px 22px;
+  color: var(--paper);
+}
+.night-hill::before {
+  content: '';
+  position: absolute;
+  inset: 98px 0 0;
+  z-index: -1;
+  background: var(--ink);
+}
+.night-ridge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 100px);
+  z-index: -1;
+  width: max(2000px, 100vw);
+  height: 170px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.night-hill h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* 달 안의 말 */
+.night-talk {
+  position: relative;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+  width: 550px;
+  max-width: 100%;
+  max-height: 100%;
+  color: var(--ink);
+  animation: night-rise 0.35s cubic-bezier(0.2, 1.2, 0.5, 1);
+}
+.night-talk .card {
+  background: var(--ink);
+}
+@keyframes night-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.night-words {
+  max-height: 100%;
+}
+.night-who {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ash);
+}
+.night-who b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--red);
+}
+.night-say {
+  margin-top: 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.night-words .aside {
+  margin-top: 12px;
+}
+.night-talk.long {
+  width: 600px;
+}
+.night-talk.long .night-say {
+  font-size: 18px;
+}
+.night-talk.longest {
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 24px;
+  width: 600px;
+}
+/* 아주 긴 귓속말은 달 안에서 넘겨 본다 */
+.night-talk.longest .night-words {
+  overflow-y: auto;
+}
+.night-talk.longest .night-say {
+  font-size: 16px;
+}
+.night-talk.longest .aside {
+  font-size: 15px;
+}
+
+.night-murmur {
+  animation: night-fade 1.2s ease-out;
+}
+@keyframes night-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 언덕 위의 사람들 */
+.night-people {
+  display: flex;
+  justify-content: center;
+  gap: min(26px, 2vw);
+  width: 100%;
+  margin-top: 34px;
+}
+.night-people li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  flex: 0 1 118px;
+}
+.night-person {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+.night-person .card {
+  box-shadow: none;
+}
+button.night-person:hover:enabled {
+  transform: translateY(-6px);
+}
+.night-person.picked,
+button.night-person.picked:hover:enabled {
+  transform: translateY(-16px);
+}
+.night-person.picked .card {
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px var(--yellow);
+}
+.night-person.locked .face,
+.settled .night-person:not(.picked) .face {
+  opacity: 0.35;
+}
+.night-person.locked .card,
+.settled .night-person:not(.picked) .card {
+  background: var(--coal);
+}
+.night-tips {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 14px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+.night-tips span {
+  padding: 5px 2px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--paper);
+}
+.night-tips .violet {
+  color: #fff;
+  background: var(--violet);
+}
+.night-role {
+  padding: 1px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.night-role.mafia {
+  color: #fff;
+  background: var(--red);
+}
+
+.night-decide {
+  display: flex;
+  width: min(700px, 100%);
+  margin-top: 20px;
+}
+.night-decide.alone {
+  justify-content: center;
+}
+.night-decide input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 18px;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.night-decide input::placeholder {
+  color: #6b635d;
+  opacity: 1;
+}
+.night-decide .btn {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 17px;
+}
+.night-decide.alone .btn {
+  min-width: 300px;
+}
+.night-wait {
+  display: grid;
+  align-items: center;
+  height: 54px;
+  margin-top: 20px;
+  color: var(--snow);
+}
+
+/* 다 알고 구경할 때, 지금 깨어 있는 사람들 */
+.night-awake {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink);
+  animation: night-rise 0.35s cubic-bezier(0.2, 1.2, 0.5, 1);
+}
+.night-awake li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 176px;
+  font-size: 15px;
+  text-align: center;
+}
+.night-awake .card {
+  width: 140px;
+  margin-bottom: 16px;
+  background: var(--ink);
+  box-shadow: 8px 10px 0 rgba(23, 18, 15, 0.38);
+}
+.night-awake li > span:last-child {
+  color: var(--ash);
+}
+
+/* 모두 잠든 밤 */
+.asleep .night-moon {
+  top: auto;
+  bottom: -70px;
+  height: min(calc(100% + 40px), 640px);
+}
+/* 산등성이의 작은 산장을 가리고 선다. 발치는 언덕에 묻힌다 */
+.night-lodge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: -1;
+  width: 420px;
+  margin-left: -140px;
+  pointer-events: none;
+}
+.night-lodge svg {
+  overflow: visible;
+}
+.asleep .night-hill,
+.awake .night-hill {
+  align-content: start;
+  min-height: 236px;
+  padding-top: 40px;
+}
+.night-hill > .night-murmur {
+  margin-top: 8px;
+  font-size: 20px;
+  text-align: center;
+}
+.night-recap {
+  margin-top: 14px;
+  font-size: 16px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--snow);
+}
+.night-book {
+  margin-top: 14px;
+}
+.night-steps {
+  position: absolute;
+  left: calc(50% + 250px);
+  top: 6px;
+  z-index: -1;
+  width: 320px;
+}
+.night-steps .step {
+  opacity: 0;
+  animation: night-step 18s linear infinite;
+}
+@keyframes night-step {
+  0%,
+  28% {
+    opacity: 0;
+  }
+  29%,
+  64% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+/* 촛불 하나가 창에서 창으로 옮겨 간다 */
+.night-lodge .glow {
+  opacity: 0;
+}
+.night-lodge .steady {
+  opacity: 1;
+}
+.night-lodge .one,
+.night-lodge .two,
+.night-lodge .three {
+  animation: night-candle 18s linear infinite;
+}
+.night-lodge .two {
+  animation-delay: 1.5s;
+}
+.night-lodge .three {
+  animation-delay: 3s;
+}
+.night-lodge .five {
+  animation: night-candle 18s linear 4.6s infinite;
+}
+.night-lodge .four {
+  animation: night-lamp 23s linear 9s infinite;
+}
+.night-lodge .top {
+  animation: night-lamp 31s linear 15s infinite;
+}
+@keyframes night-candle {
+  0% {
+    opacity: 0;
+  }
+  1.5%,
+  9% {
+    opacity: 1;
+  }
+  10.5%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes night-lamp {
+  0% {
+    opacity: 0;
+  }
+  0.5%,
+  1.6% {
+    opacity: 1;
+  }
+  1.7%,
+  2.2% {
+    opacity: 0;
+  }
+  2.3%,
+  26% {
+    opacity: 1;
+  }
+  26.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 머리줄이 넓게 차지하는 폭에서는 달이 글자 뒤로 가지 않게 낮춘다 */
+@media (max-width: 1240px) {
+  .night-moon {
+    top: -8px;
+    bottom: auto;
+    height: max(calc(100% + 150px), 760px);
+  }
+}
+@media (max-width: 899px) {
+  .night-moon {
+    top: 0;
+    height: max(calc(100% + 100px), 620px);
+  }
+  .night-sky {
+    padding: 14px 0 34px;
+  }
+  .night-ridge {
+    bottom: calc(100% - 60px);
+    width: 1300px;
+    height: 110px;
+  }
+  .night-hill {
+    padding: 6px 14px 16px;
+  }
+  .night-hill::before {
+    inset: 58px 0 0;
+  }
+  .night-hill h2 {
+    font-size: 22px;
+  }
+
+  .night-talk,
+  .night-talk.long,
+  .night-talk.longest {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 18px;
+    width: min(100% - 28px, 480px);
+  }
+  .night-talk .card.big {
+    padding: 4px;
+    border-radius: 7px;
+    box-shadow: 5px 6px 0 rgba(23, 18, 15, 0.32);
+  }
+  .night-talk .big > .band {
+    left: 8px;
+    top: -7px;
+    padding: 10px 5px 16px;
+    font-size: 17px;
+  }
+  .night-who {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .night-say {
+    margin-top: 4px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .night-talk.long .night-say {
+    font-size: 16px;
+  }
+  /* 글이 길면 카드가 비켜 주고 글이 폭을 다 쓴다 */
+  .night-talk.longest {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .night-talk.longest .big > .band {
+    display: none;
+  }
+  .night-talk.longest .night-say {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .night-words .aside {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .night-people {
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 28px;
+  }
+  .night-people li {
+    flex: 1;
+    max-width: 104px;
+    gap: 5px;
+  }
+  .night-people .band {
+    left: 5px;
+    padding: 8px 4px 13px;
+    font-size: 13px;
+  }
+  .night-person.picked,
+  button.night-person.picked:hover:enabled {
+    transform: translateY(-10px);
+  }
+  .night-tips {
+    bottom: 8px;
+    left: -3px;
+    right: -3px;
+    gap: 2px;
+  }
+  .night-tips span {
+    padding: 3px 0;
+    font-size: 13px;
+    letter-spacing: -0.03em;
+  }
+  /* 구경할 때 한 사람에게 여럿이 다녀가면 꼬리표가 이름과 얼굴을 덮는다. 마지막 것만 남긴다 */
+  .watching .night-tips > span:not(:last-child) {
+    display: none;
+  }
+  .night-people.of-5 {
+    gap: 7px;
+  }
+  /* 여섯부터는 두 줄. 얼굴이 보이게 위아래를 잘라 낮춘다 */
+  .night-people:is(.of-6, .of-7) {
+    flex-wrap: wrap;
+    max-width: 400px;
+    margin-top: 22px;
+    row-gap: 12px;
+  }
+  .night-people.of-6 li {
+    flex: 0 0 calc((100% - 20px) / 3);
+    max-width: none;
+  }
+  .night-people.of-7 li {
+    flex: 0 0 calc((100% - 30px) / 4);
+    max-width: none;
+  }
+  .night-people.of-6 .card {
+    aspect-ratio: 1 / 0.98;
+  }
+  .night-people.of-7 .card {
+    aspect-ratio: 1 / 1.18;
+  }
+  .night-role {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+
+  .night-decide {
+    flex-direction: column;
+    margin-top: 16px;
+  }
+  .night-decide input {
+    flex: none;
+  }
+  .night-decide input,
+  .night-decide .btn {
+    height: 52px;
+  }
+  .night-decide.alone .btn {
+    min-width: 0;
+  }
+  .night-wait {
+    height: 52px;
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .night-awake {
+    gap: 14px;
+    width: 100%;
+    padding: 0 14px;
+  }
+  .night-awake li {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 130px;
+    text-wrap: balance;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .night-awake .card {
+    width: 100%;
+    max-width: 104px;
+    box-shadow: 5px 6px 0 rgba(23, 18, 15, 0.32);
+  }
+
+  .asleep .night-moon {
+    bottom: 40px;
+    width: auto;
+    height: min(calc(100% - 44px), 112vw, 560px);
+  }
+  .night-lodge {
+    bottom: calc(100% + 2px);
+    width: 290px;
+    margin-left: -98px;
+  }
+  .asleep .night-hill,
+  .awake .night-hill {
+    min-height: 220px;
+    padding-top: 34px;
+  }
+  .night-hill > .night-murmur {
+    font-size: 18px;
+  }
+  .night-steps {
+    left: calc(50% + 70px);
+    top: -4px;
+    width: 230px;
+  }
+}
+/* 짧은 전화기에서는 언덕을 낮춰, 달 안의 말이 잘리지 않게 한다 */
+@media (max-width: 899px) and (max-height: 760px) {
+  .night-talk,
+  .night-talk.long {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .night-talk .big > .band {
+    padding: 8px 4px 13px;
+    font-size: 14px;
+  }
+  .night-words {
+    overflow-y: auto;
+  }
+  .night-say {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .choosing .night-hill h2 {
+    font-size: 19px;
+  }
+  .choosing .night-recap {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .choosing .night-people {
+    margin-top: 20px;
+  }
+  .choosing .night-decide {
+    margin-top: 12px;
+  }
+}
+/* 더 짧으면 카드도 줄인다. 그러지 않으면 달 안의 카드와 글이 언덕에 가린다 */
+@media (max-width: 899px) and (max-height: 620px) {
+  .night-awake {
+    margin-bottom: 14px;
+  }
+  .night-awake .card {
+    max-width: 68px;
+  }
+  .night-awake .band {
+    padding: 7px 4px 12px;
+    font-size: 13px;
+  }
+  .night-people.of-6 .card {
+    aspect-ratio: 1 / 0.86;
+  }
+}

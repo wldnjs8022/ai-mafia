@@ -1,0 +1,118 @@
+/* 짧은 전화기에서는 지금 하는 말에 자리를 더 내준다 */
+@media (max-width: 899px) and (max-height: 760px) {
+  .below {
+    grid-template-rows: minmax(66px, 1fr) auto;
+  }
+  /* 말이 아주 길면 기록과, 구경하는 사람의 역할과 비밀은 접고 종이를 넓힌다. 둘 다 수첩에 있다 */
+  .day-room:has(.stage[data-fit='4']) .below {
+    grid-template-rows: minmax(16px, 1fr) auto;
+  }
+  .day-room:has(.stage[data-fit='4']) .hand.inside {
+    display: none;
+  }
+  .line,
+  .right .line,
+  .left .line,
+  .even .line {
+    padding-top: 10px;
+  }
+  .side-pile {
+    min-height: 68px;
+  }
+  .side-pile ul {
+    gap: 4px;
+  }
+  .side-pile li {
+    width: 29px;
+  }
+  .side-pile li span {
+    display: none;
+  }
+  .side-pile .face-img {
+    height: 32px;
+  }
+  .latest {
+    font-size: 16px;
+  }
+  .latest.told {
+    min-height: 0;
+  }
+  .ledger li:nth-last-child(n + 3) {
+    display: none;
+  }
+  .talk:not(.my-turn) .turn {
+    display: none;
+  }
+  .role-row {
+    margin-top: 6px;
+  }
+  .role-row .card {
+    width: 26px;
+  }
+  .hand.inside .card {
+    width: 38px;
+  }
+  .eyes {
+    padding: 4px 10px 6px;
+  }
+  .eyes ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .eyes li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  /* 구경할 때 자세히 보는 사람. 이름 옆에 하는 일을 적고, 지난 표는 가까운 둘만 남긴다. 나머지는 수첩에 있다 */
+  .profile {
+    margin-top: -8px;
+  }
+  .profile .card {
+    width: 56px;
+  }
+  .profile > div {
+    padding-top: 10px;
+  }
+  .profile h2,
+  .profile h2 + p {
+    display: inline;
+    margin-right: 8px;
+  }
+  .profile .tagline {
+    display: none;
+  }
+  .profile .votes {
+    margin-top: 3px;
+    padding-top: 3px;
+    font-size: 14px;
+  }
+  .profile .votes li:nth-last-child(n + 3) {
+    display: none;
+  }
+}
+/* 아주 낮은 화면(작은 전화기의 브라우저). 굴리지 않아도 누를 단추까지 보이게 하고, 말이 길면 다른 글부터 접는다 */
+@media (max-width: 899px) and (max-height: 619px) {
+  .day-room {
+    grid-template-rows: minmax(204px, auto) minmax(min-content, 1fr);
+  }
+  .below {
+    grid-template-rows: minmax(34px, 1fr) auto;
+  }
+  .hand .card,
+  .hand.inside .card {
+    width: 34px;
+  }
+  .hand .txt small:not(.keep),
+  .my-turn .turn,
+  .decide p,
+  .quiet p,
+  .watch-foot p {
+    display: none;
+  }
+  .day-room:has(.stage[data-fit='4']) :is(.hand, .profile, .eyes) {
+    display: none;
+  }
+  .day-room:has(.stage[data-fit='4']) .my-room {
+    padding-top: 6px;
+  }
+}

@@ -1,0 +1,322 @@
+/* 무대. --slots 놓인 패의 수, --i 커진 패의 자리, --beside 종이 반대쪽에 남은 패의 수 */
+.stage {
+  /* 작은 패가 큰 패의 몇 배인지 */
+  --k: 0.46;
+  --gap: min(1.7vw, 22px);
+  --edge: 32px;
+  --bw: min(
+    (100vw - 2 * var(--edge) - (var(--slots) - 1) * var(--gap)) / (1 + (var(--slots) - 1) * var(--k)),
+    max(30vh, 210px),
+    300px
+  );
+  --sw: calc(var(--bw) * var(--k));
+  --step: calc(var(--sw) + var(--gap));
+  --row: calc((var(--slots) - 1) * var(--step) + var(--bw));
+  --x0: calc(50% - var(--row) / 2);
+  --bigx: calc(var(--x0) + var(--i) * var(--step));
+  --top: calc(var(--sw) * var(--ratio) + 30px);
+  --tall: calc(max(var(--bw) * var(--ratio) + 52px, var(--top) + var(--need)) + var(--grow, 0px));
+  /* 종이 한 장에 적어도 있어야 할 높이와 그 아래 여백 */
+  --need: 206px;
+  --aside-w: 0px;
+  position: relative;
+  z-index: 1;
+  height: var(--tall);
+}
+/* 담요의 줄무늬 */
+.stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  z-index: -1;
+  height: 58px;
+  background: linear-gradient(
+    var(--blanket-deep) 0 34px,
+    transparent 34px 44px,
+    var(--blanket-deep) 44px 52px,
+    transparent 52px
+  );
+}
+/* 글이 길면 패들이 반대쪽으로 비켜서서 종이에 자리를 내준다 */
+.stage[data-fit='3'],
+.stage[data-fit='4'] {
+  --k: 0.36;
+  --x0: var(--edge);
+}
+.stage.left[data-fit='3'],
+.stage.left[data-fit='4'] {
+  --x0: calc(100% - var(--edge) - var(--row));
+}
+/* 가운데 설 사람이 없으면 모두 같은 크기로 선다 */
+.stage.even {
+  --need: 186px;
+  --sw: min((100vw - 2 * var(--edge) - (var(--slots) - 1) * var(--gap)) / var(--slots), max(15.2vh, 106px), 150px);
+  --row: calc(var(--slots) * var(--step) - var(--gap));
+}
+.stage.even[data-fit='3'],
+.stage.even[data-fit='4'] {
+  --sw: min((100vw - 2 * var(--edge) - (var(--slots) - 1) * var(--gap)) / var(--slots), 12vh, 120px);
+  --x0: calc(50% - var(--row) / 2);
+}
+
+/* ── 자리 ── */
+.seats {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  width: var(--row);
+  margin-left: var(--x0);
+  padding-top: 14px;
+  transition:
+    margin-left 0.35s cubic-bezier(0.2, 1, 0.4, 1),
+    gap 0.35s;
+}
+.seat {
+  position: relative;
+  flex: none;
+  width: var(--sw);
+  padding: 0;
+  text-align: inherit;
+  transform: rotate(var(--tilt));
+  perspective: 1200px;
+  transition:
+    width 0.35s cubic-bezier(0.2, 1.2, 0.4, 1),
+    transform 0.2s;
+}
+.seat-card {
+  position: relative;
+  display: block;
+}
+.seat .card {
+  transition:
+    padding 0.35s,
+    border-radius 0.35s,
+    box-shadow 0.35s;
+}
+.seat .band {
+  transition:
+    font-size 0.35s,
+    padding 0.35s;
+}
+.seat:hover:enabled:not(.speaking) {
+  transform: rotate(var(--tilt)) translateY(-6px);
+}
+.seat.speaking {
+  z-index: 3;
+  width: var(--bw);
+  transform: translateY(-6px) rotate(-1.2deg);
+}
+.seat.prop {
+  animation: lay 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+@keyframes lay {
+  from {
+    width: 0;
+    transform: translateY(-60px) rotate(6deg);
+  }
+}
+/* 뒤에 숨긴 비밀 카드 */
+.tuck {
+  position: absolute;
+  right: -6px;
+  bottom: -7px;
+  width: 62%;
+  aspect-ratio: 1 / var(--ratio);
+  overflow: hidden;
+  border: 3px solid var(--paper);
+  border-radius: 6px;
+  background: var(--red);
+  box-shadow: 3px 4px 0 var(--drop);
+  transform: rotate(7deg);
+  transform-origin: 100% 100%;
+}
+/* 뒤집은 카드는 무엇인지 알아볼 만큼 더 나와 있다 */
+.tuck.shown {
+  right: -13px;
+  transform: rotate(11deg);
+}
+.seat.speaking .tuck {
+  opacity: 0;
+}
+.was {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--paper);
+}
+.big > .was {
+  font-size: 24px;
+}
+.call {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 5px 2px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--yellow);
+  transform: rotate(-2deg);
+}
+.call.fib {
+  left: 22%;
+  right: -7px;
+  bottom: 20px;
+  transform: rotate(-5deg);
+}
+.seat.speaking .call {
+  bottom: 24px;
+  z-index: 5;
+  font-size: 18px;
+}
+.call.chosen {
+  left: auto;
+  right: -5px;
+  bottom: 12px;
+  padding: 4px 10px;
+  color: #fff;
+  background: var(--ink);
+}
+.seat-role {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 1;
+  padding: 2px 6px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--paper);
+  background: var(--ink);
+}
+.seat-role.mafia {
+  background: var(--red);
+}
+.seat.speaking .seat-role {
+  right: 6px;
+  top: 6px;
+  padding: 3px 9px;
+  font-size: 15px;
+}
+.nm {
+  display: none;
+}
+/* 다음 말을 고르는 사람은 들썩인다 */
+.seat.thinking .seat-card {
+  animation: stir 1.5s ease-in-out infinite;
+}
+@keyframes stir {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translateY(-7px) rotate(-1.6deg);
+  }
+  30% {
+    transform: translateY(-2px) rotate(1.2deg);
+  }
+  45% {
+    transform: translateY(-5px) rotate(-0.8deg);
+  }
+}
+
+/* 표. 고른 사람 위에 내 패를 내려친다 */
+.slap {
+  position: absolute;
+  left: 22%;
+  top: 28%;
+  z-index: 4;
+  width: 68%;
+  transform: translate(calc(var(--j, 0) * 5px), calc(var(--j, 0) * -7px)) rotate(calc(11deg - var(--j, 0) * 5deg));
+  animation: slap 0.28s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+.seat .slap .card {
+  padding: 3px;
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 rgba(23, 18, 15, 0.5);
+}
+.slap-mark {
+  position: absolute;
+  inset: auto 0 12%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #fff;
+}
+.speaking .slap {
+  left: 46%;
+  top: 46%;
+  width: 46%;
+}
+.speaking .slap-mark {
+  font-size: 19px;
+}
+@keyframes slap {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.1);
+  }
+}
+
+/* 정체나 비밀이 드러나며 뒤집힌다 */
+.turning {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  animation: turn 0.75s 0.45s cubic-bezier(0.5, 0.05, 0.2, 1.15) both;
+}
+.side {
+  display: block;
+  backface-visibility: hidden;
+}
+.side.old {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+@keyframes turn {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side.old {
+    display: none;
+  }
+}
+.card-words {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  min-height: 33%;
+  padding: 6px 12px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+.card-words.long {
+  font-size: 14px;
+}

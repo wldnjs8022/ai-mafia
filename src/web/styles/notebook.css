@@ -1,0 +1,129 @@
+.book-count {
+  padding-bottom: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  border-bottom: 2px solid var(--snow);
+}
+.book-people {
+  display: grid;
+  gap: 2px;
+}
+.book-people > li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 16px;
+  padding: 9px 0;
+  border-bottom: 2px solid var(--snow);
+}
+.book-face {
+  width: 52px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.book-people .dead .book-face {
+  filter: grayscale(1) contrast(0.7);
+}
+.book-people .dead .book-name b {
+  text-decoration: line-through;
+}
+.book-name span {
+  margin-left: 8px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--yellow);
+}
+.book-fact,
+.book-claim {
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* 진짜인지 모르는 말이라 드러난 사실과는 다르게 적는다 */
+.book-claim {
+  font-weight: 700;
+}
+.book-votes {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ash);
+}
+.book-mark {
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--paper);
+  background: var(--coal);
+}
+.book-mark.on {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.book-said {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.book-said summary {
+  padding: 6px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.book-said h3 {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--red);
+}
+.book-said p {
+  margin-top: 4px;
+}
+.book-said span {
+  margin-right: 8px;
+  color: var(--ash);
+}
+.book-clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.book-clues section {
+  padding: 12px 16px 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  background: #efede4;
+}
+.book-clues .private {
+  color: #fff;
+  background: var(--violet);
+}
+.book-clues h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+}
+.book-clues p {
+  margin-top: 8px;
+}
+.book-clues b {
+  display: block;
+  font-size: 14px;
+  color: var(--red);
+}
+.book-clues .private b {
+  color: var(--yellow);
+}
+@media (max-width: 899px) {
+  .book-people > li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+  .book-face {
+    width: 44px;
+    height: 48px;
+  }
+  .book-mark {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

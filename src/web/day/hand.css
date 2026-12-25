@@ -1,0 +1,371 @@
+/* 내 자리. 검은 산 앞에 내 패를 세워 둔다 */
+.mine-area {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  color: var(--paper);
+  background: var(--ink);
+}
+.hill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: 26px;
+  color: var(--ink);
+  pointer-events: none;
+}
+.my-room {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 100%;
+  padding: 0 32px 20px;
+}
+.hand {
+  display: grid;
+  grid-template-columns: auto minmax(104px, 1fr) auto minmax(0, 1.5fr);
+  gap: 14px;
+  align-items: center;
+  position: relative;
+  margin-top: -14px;
+}
+.hand .card,
+.profile .card {
+  width: clamp(60px, 11.4vh, 96px);
+}
+.hand .band,
+.profile .band {
+  left: 7px;
+  font-size: 14px;
+}
+.txt {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.txt b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.txt small {
+  display: block;
+  font-size: 14px;
+  color: #d9d3cc;
+}
+
+/* ── 말하기 ── */
+.talk,
+.decide,
+.defend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.turn {
+  min-height: 26px;
+  font-size: 15px;
+  line-height: 26px;
+  color: #d9d3cc;
+}
+.turn b {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 0 10px;
+  color: var(--ink);
+  background: var(--yellow);
+}
+.speak {
+  position: relative;
+  display: flex;
+  background: var(--paper);
+}
+.my-turn .speak {
+  box-shadow: 0 0 0 4px var(--yellow);
+}
+.speak:focus-within {
+  outline: 4px solid var(--yellow);
+}
+.speak input:focus-visible,
+.defend textarea:focus-visible {
+  outline: none;
+}
+.speak select {
+  flex: none;
+  max-width: 132px;
+  height: 52px;
+  padding: 0 24px 0 14px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--violet);
+  field-sizing: content;
+  appearance: none;
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--violet) 50%) calc(100% - 14px) 24px / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--violet) 50%) calc(100% - 8px) 24px / 6px 6px no-repeat;
+}
+.speak select option {
+  color: var(--ink);
+  background: var(--paper);
+}
+.speak input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px 0 6px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.speak input::placeholder,
+.defend textarea::placeholder {
+  color: #6b635d;
+  opacity: 1;
+}
+.speak .left {
+  align-self: center;
+  padding: 0 10px;
+  font-size: 14px;
+  color: var(--ash);
+}
+.speak .btn {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 17px;
+}
+.speak .btn.red:disabled {
+  color: #fff;
+  background: var(--red);
+}
+.acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 48px;
+}
+.acts .btn {
+  padding: 0 8px;
+}
+.sure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.sure p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ── 투표와 변론 ── */
+.decide h2,
+.defend h2,
+.quiet h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 25px;
+  line-height: 1.3;
+}
+.decide p,
+.defend p,
+.quiet p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #d9d3cc;
+}
+.decide h2 + p,
+.defend h2 + p {
+  margin-top: -6px;
+}
+.decide .acts {
+  margin-top: 4px;
+}
+.quiet {
+  min-height: 130px;
+}
+/* 마지막 변론은 땅이 붉다 */
+.mine-area.last-words,
+.last-words .hill {
+  color: var(--red);
+}
+.mine-area.last-words {
+  background: var(--red);
+}
+.last-words .my-room {
+  color: #fff;
+}
+.last-words .txt small,
+.last-words .defend p {
+  color: #fff;
+}
+.last-words .btn {
+  background: var(--ink);
+}
+.last-words .btn.yellow:enabled {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.last-words .btn.yellow:disabled {
+  color: #a59c94;
+  background: var(--ink);
+}
+.defend .acts:has(> :nth-child(3)) {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+.last-words .hand .card {
+  width: clamp(48px, 7.4vh, 64px);
+}
+.last-words .hand .band {
+  display: none;
+}
+.defend textarea {
+  width: 100%;
+  padding: 9px 14px;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+.defend textarea:focus {
+  outline: 4px solid var(--yellow);
+}
+
+/* ── 구경 ── */
+.hand.inside .card {
+  width: clamp(56px, 8.7vh, 84px);
+}
+.watch-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.watch-foot p {
+  flex: 1 0 100%;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.watch-foot .btn {
+  flex: 0 1 auto;
+  min-width: 170px;
+}
+.eyes {
+  padding: 8px 14px 10px;
+  color: #fff;
+  background: var(--violet);
+}
+.eyes h2 {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.eyes p {
+  font-size: 15px;
+}
+.eyes ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 24px;
+}
+.eyes li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.eyes li > i {
+  height: 10px;
+  background: #2f2c80;
+}
+.eyes li > i > i {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transition: width 0.4s;
+}
+.eyes .number {
+  text-align: right;
+}
+.profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: -14px;
+}
+.profile .card {
+  width: clamp(72px, 15vh, 128px);
+}
+.profile h2 {
+  margin-top: 14px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 25px;
+  line-height: 1.3;
+}
+.profile p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.profile .tagline {
+  color: #d9d3cc;
+}
+.profile .fact {
+  font-weight: 700;
+}
+.profile .votes {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-top: 6px;
+  border-top: 1px solid #5f5751;
+}
+
+@media (max-width: 1150px) {
+  .my-room {
+    padding-inline: 20px;
+  }
+}
+/* 무대가 자라 자리가 줄면 내 패부터 작아진다 */
+@media (min-width: 900px) {
+  .mine-area {
+    container-type: size;
+  }
+  @container (max-height: 316px) {
+    .hand .card {
+      width: 78px;
+    }
+  }
+  @container (max-height: 300px) {
+    .last-words .hand {
+      display: none;
+    }
+  }
+  @container (max-height: 290px) {
+    .hand .card {
+      width: 58px;
+    }
+    .hand .band {
+      display: none;
+    }
+  }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .my-room {
+    gap: 7px;
+    padding-bottom: 12px;
+  }
+}

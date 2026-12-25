@@ -1,0 +1,220 @@
+.table {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+.table.day {
+  min-height: 700px;
+  background: var(--blanket);
+}
+.table.night {
+  min-height: 700px;
+  color: var(--paper);
+  background: var(--red);
+}
+
+.top {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 26px;
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 16px;
+  color: var(--paper);
+}
+.top h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1;
+}
+.top-facts,
+.top-tools {
+  display: flex;
+  align-items: center;
+}
+.top-facts {
+  gap: 22px;
+}
+.top-tag {
+  padding: 1px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+}
+.sticks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sticks svg {
+  display: block;
+}
+.top-tool {
+  padding: 0 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.top-tool:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.top-tool.on {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.top-tools {
+  margin-right: -12px;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 10px;
+  padding: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.switch i {
+  position: relative;
+  width: 50px;
+  height: 28px;
+  border-radius: 4px;
+  background: rgba(23, 18, 15, 0.55);
+  transition: background 0.2s;
+}
+.switch i::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 15px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--paper);
+  transition: transform 0.2s;
+}
+.switch[aria-checked='true'] i {
+  background: var(--violet);
+}
+.switch[aria-checked='true'] i::after {
+  transform: translateX(27px);
+}
+
+@media (max-width: 1150px) {
+  .top {
+    padding: 0 20px;
+  }
+  .top-facts {
+    gap: 14px;
+  }
+}
+/* 머리줄이 좁아지면 성냥개비부터 뺀다. 남은 말의 수는 글로도 적혀 있다 */
+@media (max-width: 1000px) {
+  .sticks svg {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .table.day,
+  .table.night {
+    min-height: 620px;
+  }
+  .top {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 6px 14px 2px;
+    gap: 0;
+    font-size: 14px;
+  }
+  .top h1 {
+    flex: 1 0 100%;
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  .top-facts {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .top-tools {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    margin: 0 -8px;
+  }
+  .top-tool {
+    padding: 0 8px;
+  }
+  .switch {
+    margin: 0 0 0 8px;
+  }
+}
+/* 짧은 전화기에서는 머리줄을 두 줄로 줄여 판에 자리를 내준다. 단추는 제목 옆에 두되, '속마음 보기'까지 있으면 아랫줄에 둔다 */
+@media (max-width: 899px) and (max-height: 760px) {
+  .top h1 {
+    flex: 0 0 auto;
+  }
+  .top:not(:has(.switch)) {
+    justify-content: flex-start;
+  }
+  .top:not(:has(.switch)) .top-facts {
+    display: contents;
+  }
+  .top:not(:has(.switch)) .top-tools {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+  .top:not(:has(.switch))::after {
+    content: '';
+    order: 1;
+    flex: 0 0 100%;
+  }
+  .top:not(:has(.switch)) .top-facts > :not(h1) {
+    order: 2;
+    margin-right: 12px;
+  }
+  .top-tag {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .top:has(.switch) .top-facts {
+    column-gap: 8px;
+  }
+  .top:has(.switch) .top-facts > :not(h1) {
+    letter-spacing: -0.03em;
+  }
+  .top:has(.switch) .top-left {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+/* 작은 전화기의 브라우저. 이보다 낮아지면 그때부터 굴려 본다 */
+@media (max-width: 899px) and (max-height: 619px) {
+  .table.day,
+  .table.night {
+    min-height: 520px;
+  }
+  /* 한 줄로 줄인다. 남은 사람 수는 수첩에도 있다 */
+  .top:not(:has(.switch)) .top-facts > :not(h1, .sticks) {
+    display: none;
+  }
+  .top:not(:has(.switch))::after {
+    display: none;
+  }
+  .top:not(:has(.switch)) .top-facts > .sticks {
+    order: 0;
+    margin: 0 0 0 10px;
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 379px) and (max-height: 760px) {
+  .top:has(.switch) .top-mode {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

@@ -1,0 +1,190 @@
+/* 기록. 흰 종이에 지금까지의 일이 차례로 적힌다 */
+.script {
+  position: relative;
+  min-height: 0;
+  background: var(--paper);
+}
+.script-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 18px 32px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #b9b2aa transparent;
+  overscroll-behavior: contain;
+}
+.script-scroll:focus-visible {
+  outline-offset: -4px;
+}
+.script-scroll ol {
+  position: relative;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 16px;
+  max-width: 720px;
+  padding-bottom: 18px;
+}
+.entry .bust {
+  width: 52px;
+  height: 58px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.entry .bust:hover {
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+.entry .head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.entry .head b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.entry .head .tag {
+  font-size: 13px;
+}
+.entry .say {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.entry .aside,
+.entry .lie {
+  margin-top: 5px;
+  padding: 3px 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.entry .aside + .lie {
+  margin-top: 0;
+}
+.script-empty {
+  color: var(--ash);
+}
+/* 무대에 다시 올린 말 */
+.entry.on-stage {
+  box-shadow: -14px 0 0 -8px var(--yellow);
+}
+.entry.note {
+  display: block;
+  padding-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.entry.note > b {
+  margin-right: 10px;
+  color: var(--red);
+}
+.entry.note.private > b {
+  color: var(--violet);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 720px;
+  padding: 6px 0 12px;
+}
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--ink);
+}
+.divider h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+/* 투표 결과. 받은 사람이 왼쪽, 던진 사람들이 오른쪽 */
+.entry.vote {
+  display: block;
+}
+.entry.vote .head {
+  font-size: 16px;
+  color: var(--ink);
+}
+.entry.vote .head b.red {
+  color: var(--red);
+}
+.vote-groups {
+  margin-top: 8px;
+  border-top: 1px solid #cfc9c1;
+}
+.vote-groups > li {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid #cfc9c1;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.vote-to {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 10px;
+}
+.vote-to .face-img {
+  width: 32px;
+  height: 36px;
+  border-radius: 3px;
+}
+.vote-groups ul b {
+  font-weight: 500;
+}
+.vote-groups q {
+  margin-left: 8px;
+  color: var(--ash);
+}
+
+.script-new {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  padding: 0 20px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--yellow);
+  box-shadow: 3px 4px 0 var(--drop);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 1150px) {
+  .script-scroll {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 899px) {
+  .script-scroll {
+    padding: 14px 14px 0;
+  }
+  .entry {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 12px;
+    padding-bottom: 14px;
+  }
+  .entry .bust {
+    width: 44px;
+    height: 49px;
+  }
+  .entry .say {
+    font-size: 16px;
+  }
+  .vote-groups > li {
+    grid-template-columns: 122px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+}

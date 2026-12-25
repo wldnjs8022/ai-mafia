@@ -1,0 +1,550 @@
+/* 패 받기. 초록 담요 위에서 뒷면이 차례로 뒤집힌다 */
+.deal {
+  --side: 32px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-evenly;
+  justify-items: center;
+  gap: 22px;
+  min-height: 100dvh;
+  padding: 24px var(--side) 62px;
+  overflow: clip;
+  color: var(--paper);
+  background: var(--blanket);
+}
+.deal::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  border-top: 30px solid var(--blanket-deep);
+  border-bottom: 7px solid var(--blanket-deep);
+  box-sizing: content-box;
+}
+.deal h1,
+.deal h2 {
+  font-family: var(--display);
+  font-weight: 900;
+}
+
+/* 뒤집히는 카드 */
+.flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  perspective: 1400px;
+}
+.flip-in {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.5, 0.05, 0.2, 1.15);
+}
+.flip.down .flip-in {
+  transform: rotateY(180deg);
+}
+.flip .card {
+  backface-visibility: hidden;
+}
+.flip .rear {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.deal .wait :is(.deal-facts, .deal-tell),
+.deal-tell.wait {
+  opacity: 0;
+  visibility: hidden;
+}
+/* 숨은 제목은 초점을 받지 못한다 */
+.deal-tell.wait h1 {
+  visibility: visible;
+}
+.deal-tell,
+.deal-facts {
+  transition:
+    opacity 0.4s 0.25s,
+    visibility 0s;
+}
+.deal-go {
+  position: relative;
+  z-index: 1;
+}
+.deal-go .btn {
+  height: 56px;
+  padding: 0 44px;
+  font-size: 18px;
+}
+/* 창이 넉넉하면 한눈에 다 들어온다 */
+.deal-below {
+  display: none;
+}
+/* 이것이 보이면 글 끝까지 아래 붙은 줄 위로 올라온 것이다 */
+.deal-end {
+  position: absolute;
+  bottom: 14px;
+  width: 1px;
+  height: 1px;
+}
+
+/* 함께 앉은 사람들. 남의 패는 얼굴 뒤에 엎어져 있다 */
+.deal-others {
+  display: flex;
+  justify-content: center;
+  gap: 14px 34px;
+}
+.deal-others li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.deal-pair {
+  position: relative;
+  flex: none;
+  width: 62px;
+}
+.deal-pair .card {
+  padding: 3px;
+  border-radius: 5px;
+  transform: rotate(-3deg);
+}
+.deal-pair .card:first-child {
+  position: absolute;
+  inset: 0;
+  transform: translate(9px, 2px) rotate(7deg);
+}
+.deal-name b {
+  display: block;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.deal-name small {
+  display: block;
+  max-width: 88px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #e4e4d6;
+}
+
+/* 내 두 장과 그 설명 */
+.deal-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 270px) min(296px, 32vh) min(296px, 32vh) minmax(0, 372px);
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.deal-card.role {
+  transform: rotate(-2deg);
+}
+.deal-card.secret {
+  transform: rotate(1.6deg);
+}
+.deal-card .card {
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 10px 12px 0 rgba(23, 18, 15, 0.38);
+}
+.deal-card .rear {
+  box-shadow: -10px 12px 0 rgba(23, 18, 15, 0.38);
+}
+.deal-card .band {
+  left: 16px;
+  top: -9px;
+  padding: 16px 8px 26px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+}
+.deal-words {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-height: 33%;
+  padding: 8px 14px;
+  border-radius: 0 0 4px 4px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  background: var(--paper);
+}
+.deal-words small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ash);
+}
+.deal-tell {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.deal-tell h1,
+.deal-tell h2 {
+  font-size: 26px;
+  line-height: 1.35;
+}
+.deal-tell.first {
+  text-align: right;
+  text-wrap: balance;
+}
+.deal-note {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  color: #fff;
+  background: var(--violet);
+  box-shadow: 4px 5px 0 var(--drop);
+}
+.deal-note b {
+  display: block;
+  font-size: 15px;
+  color: var(--yellow);
+}
+.deal-partner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 14px;
+  text-align: left;
+  color: #fff;
+  background: var(--violet);
+  box-shadow: 4px 5px 0 var(--drop);
+}
+.deal-partner p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.deal-partner b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  color: var(--yellow);
+}
+
+/* 아래 붙은 줄과 알림(140px) 위로 다 올라와야 동료를 본 것이다 */
+.deal-partner-end {
+  position: absolute;
+  bottom: -140px;
+  width: 1px;
+  height: 1px;
+}
+
+/* 모두의 패 */
+.deal-head {
+  text-align: center;
+}
+.deal-head h1 {
+  font-size: 32px;
+  line-height: 1.3;
+}
+.deal-hands {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  width: 100%;
+}
+.deal-hands li {
+  display: grid;
+  flex: 1 1 0;
+  align-content: start;
+  max-width: 226px;
+}
+.deal-hands .flip {
+  padding: 8px 0 14px;
+}
+.deal-face {
+  width: 82%;
+}
+.deal-hands .flip-in.deal-role {
+  position: absolute;
+  right: 0;
+  top: 26px;
+  width: 64%;
+}
+.deal-role .card {
+  transform: rotate(7deg);
+}
+.deal-role .rear {
+  transform: rotateY(180deg) rotate(7deg);
+}
+.deal-hands .rear {
+  box-shadow: -3px 4px 0 var(--drop);
+}
+.deal-hands .band {
+  font-size: 17px;
+}
+.deal-hands .mafia .deal-face .card:not(.rear) {
+  background: var(--red);
+}
+.deal-facts {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  box-shadow: 4px 5px 0 var(--drop);
+}
+.deal-hands li:nth-child(odd) .deal-facts {
+  transform: rotate(-0.8deg);
+}
+.deal-hands li:nth-child(even) .deal-facts {
+  transform: rotate(0.7deg);
+}
+.deal-facts h2 {
+  padding: 5px 14px 6px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--paper);
+}
+.deal-facts h2 b {
+  font-weight: 900;
+}
+.mafia .deal-facts h2 {
+  color: #fff;
+  background: var(--red);
+}
+.deal-plain-name {
+  display: none;
+}
+.deal-secret {
+  min-height: 116px;
+  padding: 10px 14px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #fff;
+  background: var(--violet);
+}
+
+/* 창이 작으면 글이 아래로 넘친다. 넘겨 보더라도 단추는 늘 보인다 */
+@media (max-width: 1279px), (max-height: 779px) {
+  .deal {
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    padding-bottom: 0;
+  }
+  .deal::after {
+    display: none;
+  }
+  .deal-spread,
+  .deal-hands {
+    align-self: center;
+  }
+  .deal-go {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    width: calc(100% + 2 * var(--side));
+    margin: 0 calc(-1 * var(--side));
+    padding: 12px var(--side);
+    border-top: 6px solid var(--blanket);
+    outline: 6px solid var(--blanket-deep);
+    text-align: center;
+    background: var(--blanket-deep);
+  }
+  /* 글 위에 겹쳐 놓아서, 나타나고 사라져도 글이 밀리지 않는다 */
+  .deal-below {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 12px);
+    display: block;
+    border-top: 2px solid var(--blanket-deep);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    background: var(--blanket);
+  }
+  /* 초점을 받은 패가 아래 붙은 줄과 알림(140px)에 가리지 않는다 */
+  .flip {
+    scroll-margin-bottom: 140px;
+  }
+}
+
+@media (max-width: 1150px) {
+  .deal-others {
+    gap: 14px 22px;
+  }
+  .deal-name small {
+    display: none;
+  }
+  .deal-spread {
+    grid-template-columns: minmax(0, 210px) 200px 200px minmax(0, 1fr);
+    gap: 22px;
+  }
+  .deal-hands {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 899px) {
+  .deal {
+    --side: 14px;
+    gap: 20px;
+    padding-top: 14px;
+  }
+  .deal-go .btn {
+    width: 100%;
+  }
+
+  .deal-others {
+    gap: 6px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .deal-others li {
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 66px;
+  }
+  .deal-pair {
+    width: 86%;
+  }
+  .deal-pair .card {
+    padding: 2px;
+    transform: none;
+  }
+  .deal-pair .card:first-child {
+    transform: translate(5px, 1px) rotate(6deg);
+  }
+  .deal-name b {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .deal-spread {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 20px 14px;
+    align-items: start;
+  }
+  .deal-card {
+    grid-row: 1;
+  }
+  .deal-tell {
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+  .deal-tell.first {
+    text-align: left;
+  }
+  .deal-tell h1,
+  .deal-tell h2 {
+    font-size: 21px;
+  }
+  .deal-card .card {
+    padding: 4px;
+    border-radius: 7px;
+    box-shadow: 5px 6px 0 rgba(23, 18, 15, 0.38);
+  }
+  .deal-card .rear {
+    box-shadow: -5px 6px 0 rgba(23, 18, 15, 0.38);
+  }
+  .deal-card .band {
+    left: 11px;
+    padding: 12px 7px 19px;
+    font-size: 21px;
+  }
+  .deal-words {
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    min-height: 36%;
+    padding: 6px 8px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .deal-words small {
+    font-size: 13px;
+  }
+
+  .deal.all {
+    gap: 12px;
+  }
+  .deal-head h1 {
+    font-size: 22px;
+  }
+  .deal-head p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .deal-hands {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    align-self: stretch;
+    align-content: space-evenly;
+    gap: 8px 20px;
+    max-width: 760px;
+  }
+  .deal-hands li {
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    max-width: none;
+  }
+  .deal-hands .flip {
+    padding: 0;
+  }
+  .deal-face {
+    width: 54px;
+  }
+  .deal-hands .flip-in.deal-role {
+    right: auto;
+    left: 32px;
+    top: 6px;
+    width: 44px;
+  }
+  .deal-hands .card {
+    padding: 3px;
+    border-radius: 5px;
+  }
+  .deal-hands .band {
+    display: none;
+  }
+  .deal-facts h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 2px 10px 3px;
+    font-size: 17px;
+  }
+  .deal-plain-name {
+    display: inline;
+  }
+  .deal-secret {
+    min-height: 0;
+    padding: 5px 10px 7px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .deal-hands li {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+  .deal-face {
+    width: 88px;
+  }
+  .deal-hands .flip-in.deal-role {
+    left: 50px;
+    top: 10px;
+    width: 70px;
+  }
+}

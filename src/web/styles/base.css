@@ -1,0 +1,260 @@
+/* 화투판. 색마다 뜻이 있다: 보라는 혼자 아는 것, 노랑은 내 차례와 거짓말, 빨강은 행동과 뒷면 */
+:root {
+  --ink: #17120f;
+  --paper: #fbfaf5;
+  --red: #d6201a;
+  --yellow: #f7c325;
+  --violet: #4744b4;
+  --blanket: #4b5f33;
+  --blanket-deep: #3c4d28;
+  --ash: #5f5751;
+  --coal: #352d28;
+  --snow: #dcdce6;
+  --drop: rgba(23, 18, 15, 0.42);
+  --display: 'Hahmlet', 'Nanum Myeongjo', 'Apple SD Gothic Neo', 'Malgun Gothic', serif;
+  --body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  /* 패의 가로세로 비율 */
+  --ratio: 1.54;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  font: 400 17px/1.65 var(--body);
+  color: var(--ink);
+  background: var(--blanket);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+button {
+  cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 4px solid var(--yellow);
+  outline-offset: 2px;
+}
+/* 화면이 바뀌면 제목이 초점을 받지만 누를 수 있는 것은 아니다 */
+h1:focus-visible {
+  outline: 0;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: inherit;
+  font-size: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* 패 한 장. 두께는 오른쪽 아래로 떨어지는 단단한 그림자로만 낸다 */
+.card {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / var(--ratio);
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--paper);
+  box-shadow: 3px 4px 0 var(--drop);
+}
+.card > .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.card.big {
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 12px 15px 0 rgba(23, 18, 15, 0.38);
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 이름 띠. 화투의 띠처럼 패 위에 세로로 걸린다. 긴 이름은 패 안에서 줄인다. 온전한 이름은 곁의 글에 있다 */
+.band {
+  position: absolute;
+  left: 9px;
+  top: -5px;
+  isolation: isolate;
+  max-height: 100%;
+  padding: 10px 5px 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+.band.mine::before {
+  background: var(--yellow);
+}
+.big > .band {
+  left: 16px;
+  top: -9px;
+  padding: 16px 8px 24px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 26px;
+}
+
+.btn {
+  height: 48px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--paper);
+  background: var(--coal);
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.btn:hover:enabled {
+  background: #4a403a;
+}
+.btn:active:enabled {
+  transform: translateY(2px);
+}
+.btn:disabled {
+  color: #a59c94;
+}
+.btn.red {
+  color: #fff;
+  background: var(--red);
+}
+.btn.red:hover:enabled {
+  background: #bb1a15;
+}
+.btn.red:disabled {
+  color: #e9b9b6;
+  background: #7c211d;
+}
+.btn.yellow {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.btn.yellow:hover:enabled {
+  background: #ffd34d;
+}
+
+/* 속마음은 보라, 거짓말은 노랑 */
+.aside,
+.lie {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 14px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.aside {
+  color: #fff;
+  background: var(--violet);
+}
+.lie {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.aside + .lie {
+  margin-top: 0;
+}
+.aside b,
+.lie b {
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.mishap {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+  color: var(--paper);
+  background: var(--blanket);
+}
+.mishap h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+}
+.mishap p {
+  max-width: 30em;
+}
+.mishap div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

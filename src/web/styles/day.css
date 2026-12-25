@@ -1,0 +1,108 @@
+/* 낮. 위에는 초록 담요의 무대, 아래 왼쪽은 흰 기록, 오른쪽은 검은 언덕의 내 자리 */
+.day-room {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  /* 종이와 패가 날아드는 동안 화면 밖으로 삐져나와도 가로로 굴러가지 않게 */
+  overflow-x: clip;
+}
+.below {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(500px, 42%);
+  min-height: 0;
+}
+/* 담요 끝단의 바느질 */
+.below::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 13px, var(--yellow) 13px 16px);
+}
+
+/* 종이와 기록이 함께 쓰는 글 조각 */
+.who,
+.entry .head {
+  color: var(--ash);
+}
+.tag {
+  display: inline-block;
+  padding: 0 8px;
+  font-weight: 700;
+}
+.tag.red {
+  color: #fff;
+  background: var(--red);
+}
+.tag.yellow {
+  color: var(--ink);
+  background: var(--yellow);
+}
+.stand-in {
+  padding: 0 7px;
+  font-size: 13px;
+  border: 1px solid #b9b2aa;
+}
+.day-room q {
+  quotes: '“' '”';
+}
+.face-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) and (max-width: 1150px) {
+  .below {
+    grid-template-columns: minmax(0, 1fr) 460px;
+  }
+}
+
+/* 전화기. 무대, 기록, 내 자리가 위에서 아래로 */
+@media (max-width: 899px) {
+  .day-room {
+    grid-template-rows: minmax(236px, auto) minmax(min-content, 1fr);
+  }
+  .below {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(104px, 1fr) auto;
+  }
+  /* 자판이 올라오면 지금 하는 말과 입력창을 먼저 살리고, 기록은 남는 자리에 보인다 */
+  .day-room.with-keyboard {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    background: var(--blanket);
+  }
+  .with-keyboard .stage {
+    flex: 0 1 auto;
+    padding-top: 0;
+  }
+  .with-keyboard .seats,
+  .with-keyboard .hand,
+  .with-keyboard .words .pic {
+    display: none;
+  }
+  .with-keyboard .solo .words {
+    min-height: 0;
+  }
+  .with-keyboard .below {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .with-keyboard .script {
+    container-type: size;
+  }
+  @container (max-height: 72px) {
+    .with-keyboard .script-scroll {
+      visibility: hidden;
+    }
+  }
+}
