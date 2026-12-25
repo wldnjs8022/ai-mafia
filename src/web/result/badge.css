@@ -1,0 +1,25 @@
+/* 색종이를 댄 얼굴 */
+.face-badge {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: block;
+  aspect-ratio: 1;
+}
+.face-badge::before {
+  content: '';
+  position: absolute;
+  inset: 25% 0 0;
+  z-index: -1;
+  background: repeating-conic-gradient(from 4deg at 50% 60%, #5a5277 0 9deg, #4b4468 9deg 18deg);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 4px 5px rgba(20, 8, 6, 0.55);
+}
+.face-badge.mafia::before {
+  background: repeating-conic-gradient(from 4deg at 50% 60%, #8a2a2c 0 9deg, #6d1d22 9deg 18deg);
+}
+.face-badge .pic {
+  width: 100%;
+}

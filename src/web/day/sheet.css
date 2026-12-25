@@ -1,0 +1,490 @@
+/* 대사판. 위쪽 모서리에 이름판이 걸린다 */
+.voice {
+  position: relative;
+  z-index: 10;
+  padding: 0 calc(var(--hand) + 8px) 0 14px;
+}
+/* 무대 앞에 드리운 막. 인형들의 아랫단을 가리고, 종이가 높아져 비는 자리도 채운다 */
+.voice::before {
+  content: '';
+  position: absolute;
+  inset: 4px calc(var(--rim) * -1) 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/curtain.webp') 230 0 0 fill / 138px 0 0 stretch;
+  filter: brightness(0.74) drop-shadow(0 -3px 6px rgba(12, 4, 3, 0.7));
+}
+/* 막이 내려와 닿는 앞단. 여기가 내 자리다 */
+.mine-area::before {
+  content: '';
+  position: absolute;
+  inset: -1px calc(var(--rim) * -1) calc(var(--rim) * -1);
+  z-index: -1;
+  background:
+    linear-gradient(rgba(30, 10, 9, 0.66), rgba(30, 10, 9, 0.66)),
+    url('../art/img/ui/cloth.webp') 0 0 / 500px;
+  box-shadow: 0 -5px 10px rgba(12, 4, 3, 0.55);
+}
+.with-log .voice::before,
+.with-log .mine-area::before {
+  right: -600px;
+}
+.line {
+  /* 금테 모서리 한 칸의 크기 */
+  --corner: 42px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 166px;
+  max-height: min(330px, 40 * var(--vh));
+  padding: 30px 42px 10px;
+  color: var(--ink);
+  cursor: default;
+}
+.line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/panel.webp') 100 fill / var(--corner) stretch;
+  background: linear-gradient(#edd2bb 0 0) 50% / calc(100% - 32px) calc(100% - 32px) no-repeat;
+  filter: var(--joint) drop-shadow(0 7px 8px var(--drop));
+}
+/* 오른쪽 아래에 깔린 눈 덮인 산장. 안쪽 금줄에 맞닿고, 파인 귀퉁이만큼 도려낸다(둘 다 모서리 한 칸에 견준 몫) */
+.line::after {
+  --in: calc(var(--corner) * 0.305);
+  content: '';
+  position: absolute;
+  right: var(--in);
+  bottom: var(--in);
+  z-index: -1;
+  width: min(62%, 560px);
+  aspect-ratio: 1000 / 226;
+  max-height: calc(100% - 30px);
+  background: url('../art/img/ui/hills.webp') 100% 100% / contain no-repeat;
+  mask-image: radial-gradient(
+    circle calc(var(--corner) * 0.9) at calc(100% + var(--in)) calc(100% + var(--in)),
+    transparent 98%,
+    #000
+  );
+  opacity: 0.72;
+}
+/* 말이 바뀌면 이름판이 새로 걸리고, 쪽지가 그 뒤에서 나오고, 글이 떠오른다 */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sign {
+  from {
+    transform: translateY(5px) scale(0.93);
+  }
+}
+@keyframes slip {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+.line .who {
+  position: absolute;
+  left: 34px;
+  right: 26px;
+  top: -25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+}
+.line .who b {
+  --h: 50px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: var(--h);
+  padding: 0 36px 3px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+  animation: sign 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.line .who b::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / 20px 21px stretch;
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - 20px) calc(100% - 20px) no-repeat;
+  filter: var(--joint-red) drop-shadow(0 3px 4px var(--drop));
+}
+/* 몸짓과 띠. 이름판 옆에 끼운 종이 쪽지에 적는다 */
+.how {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  margin-top: -6px;
+  padding: 0 14px 1px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #5d3a2c;
+  background: var(--cream) url('../art/img/ui/paper.webp') 50% / 300px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 132, 56, 0.9),
+    0 0 0 1px rgba(82, 40, 22, 0.6),
+    0 3px 5px var(--drop);
+  animation: slip 0.3s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+.how > span:last-child:not(.tag, .stand-in) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.how .tag:first-child {
+  margin-left: -7px;
+}
+.how .tag:last-child {
+  margin-right: -7px;
+}
+.words {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b48a6c transparent;
+  /* 깔린 산장 그림 위로 글이 지나가도 읽히게 */
+  text-shadow:
+    0 0 5px var(--paper),
+    0 0 5px var(--paper);
+  animation: rise 0.3s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+.private .words,
+.words :is(.aside, .lie, .tag) {
+  text-shadow: none;
+}
+.line .say {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.line .say.hush {
+  color: var(--ash);
+}
+.headline {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.telling {
+  margin-top: 3px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+/* 카드가 돌아 앞면이 보일 때에 맞춘다(base.css의 .turning) */
+.unveiling .words {
+  animation-delay: 0.72s;
+  animation-fill-mode: backwards;
+}
+/* 글을 칸 안에서 아래로 옮겨 두면 useFit이 넘친 줄 알고 글자를 줄인다. 안쪽 글은 비치기만 한다 */
+.unveiling .telling {
+  animation: appear 0.34s 0.98s backwards;
+}
+/* 구경하는 자리와 머리줄도 뒤집히는 카드를 앞질러 답을 말하지 않는다 */
+.day-room:has(.unveiling) .guessing,
+.just-counted {
+  animation: appear 0.34s 0.72s backwards;
+}
+.line .aside,
+.line .lie {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 13px 5px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* 글이 길면 한 단계씩 줄인다 */
+.stage[data-fit='1'] .line .say {
+  font-size: 22px;
+}
+.stage[data-fit='2'] .line .say {
+  font-size: 19px;
+  line-height: 1.45;
+}
+.stage[data-fit='3'] .line .say {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.stage:not([data-fit='0']) .headline {
+  font-size: 24px;
+}
+.stage:not([data-fit='0']) .telling {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.stage[data-fit='3'] :is(.line .aside, .line .lie) {
+  margin-top: 4px;
+  padding: 2px 10px 3px;
+  font-size: 14px;
+}
+
+/* 나만 아는 일은 보라 종이에 적힌다 */
+.line.private {
+  color: #f6efff;
+}
+.line.private::before {
+  border-image-source: url('../art/img/ui/panel-violet.webp');
+  background-image: linear-gradient(#493a7a 0 0);
+}
+.line.private::after {
+  opacity: 0.16;
+}
+.private .foot {
+  color: #d9cff0;
+}
+
+/* ── 아래쪽: 기다림과 다음 ── */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ash);
+}
+.stage[data-more] .foot {
+  border-top: 1px dashed currentColor;
+}
+.stage[data-more] .foot::before {
+  content: '아래에 더 있어요';
+}
+.foot-next {
+  position: relative;
+  margin: -6px -10px -6px auto;
+  padding: 0 34px 1px 18px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  white-space: nowrap;
+  color: var(--wine);
+  text-shadow: 0 0 6px var(--paper), 0 0 6px var(--paper);
+}
+.foot-next::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 6px);
+  border: solid transparent;
+  border-width: 6px 0 6px 10px;
+  border-left-color: var(--wine);
+  animation: next 1s steps(4) infinite alternate;
+}
+@keyframes next {
+  to {
+    transform: translateX(4px);
+  }
+}
+.foot-next:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.private .foot-next {
+  color: var(--gilt);
+  text-shadow: none;
+}
+.private .foot-next::after {
+  border-left-color: var(--gilt);
+}
+.foot-tag {
+  padding: 0 9px 1px;
+  font-weight: 700;
+  color: #2f1a10;
+  background: var(--mustard);
+  border-radius: 3px;
+}
+.waiting {
+  font-weight: 700;
+  color: var(--ink);
+}
+.private .waiting {
+  color: #f6efff;
+}
+/* 말줄임표가 한 점씩 찍힌다 */
+.waiting i {
+  display: inline-block;
+  width: 1.4em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-style: normal;
+  white-space: nowrap;
+  animation: dots 1.6s steps(4, jump-none) infinite;
+}
+.waiting i::before {
+  content: '...';
+  letter-spacing: 2px;
+}
+@keyframes dots {
+  from {
+    width: 0;
+  }
+}
+
+@media (max-width: 1240px), (max-height: 800px) {
+  .line {
+    min-height: 146px;
+    max-height: min(290px, 40 * var(--vh));
+    padding: 26px 32px 7px;
+  }
+  .line .who {
+    left: 26px;
+    top: -22px;
+    height: 44px;
+  }
+  .line .who b {
+    --h: 44px;
+    padding: 0 30px 3px;
+    font-size: 20px;
+  }
+  .line .who b::before {
+    border-image-width: 17px 18px;
+  }
+  .line .say {
+    font-size: 23px;
+  }
+  .headline {
+    font-size: 26px;
+  }
+}
+/* 전화기 */
+@media (max-width: 899px) {
+  .voice {
+    padding: 0 2px;
+  }
+  .voice::before {
+    top: 18px;
+  }
+  /* 오른쪽 어깨에 걸터앉은 내 카드 앞에서 멈춘다 */
+  .day-room:has(button.my-cards) .line .who {
+    right: 98px;
+  }
+  .line {
+    --corner: 28px;
+    min-height: 148px;
+    max-height: calc(42 * var(--vh));
+    padding: 24px 18px 4px;
+  }
+  .line::after {
+    width: 78%;
+    opacity: 0.5;
+  }
+  .line .who {
+    left: 12px;
+    right: 14px;
+    top: -19px;
+    gap: 8px;
+    height: 38px;
+  }
+  .line .who b {
+    --h: 38px;
+    padding: 0 24px 2px;
+    font-size: 17px;
+  }
+  .line .who b::before {
+    border-image-width: 15px 16px;
+  }
+  .how {
+    gap: 5px;
+    height: 27px;
+    margin-top: -4px;
+    padding: 0 9px 1px;
+    font-size: 13px;
+  }
+  .how .tag {
+    font-size: 12px;
+  }
+  .words {
+    padding-top: 6px;
+  }
+  .line .say {
+    font-size: 19px;
+  }
+  .headline {
+    font-size: 21px;
+  }
+  .telling {
+    font-size: 15px;
+  }
+  .stage[data-fit='1'] .line .say {
+    font-size: 17px;
+  }
+  .stage[data-fit='2'] .line .say {
+    font-size: 16px;
+  }
+  .stage[data-fit='3'] .line .say {
+    font-size: 15px;
+  }
+  .stage:not([data-fit='0']) .headline {
+    font-size: 19px;
+  }
+  .stage:not([data-fit='0']) .telling {
+    font-size: 15px;
+  }
+  .line .aside,
+  .line .lie {
+    padding: 3px 10px 4px;
+    font-size: 14px;
+  }
+  .foot {
+    font-size: 13px;
+  }
+  .foot-next {
+    font-size: 16px;
+  }
+}
+/* 좁은 화면의 변론은 띠만으로 이름판 옆이 찬다. 몸짓이 두어 글자만 남지 않게 접는다 */
+@media (max-width: 599px) {
+  .how:has(.tag.red) > span:not(.tag, .stand-in) {
+    display: none;
+  }
+  .how:not(:has(.stand-in)) .tag.red {
+    margin-right: -7px;
+  }
+}
+/* 이름판과 내 카드 사이에 쪽지의 글이 다 들어가게 */
+@media (max-width: 379px) {
+  .line .who b {
+    padding-inline: 16px;
+  }
+  .how,
+  .how .tag {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}

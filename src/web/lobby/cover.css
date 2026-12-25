@@ -1,0 +1,319 @@
+/* ── 첫 장 ── */
+.cover {
+  /* 아래 가장자리에 걸친 눈 덮인 들보의 높이 */
+  --sill: 60px;
+  position: relative;
+  /* 아래에 붙은 단추가 둘째 장보다 앞에 온다 */
+  z-index: 1;
+  height: calc(100 * var(--vh));
+  min-height: 620px;
+  /* 단추는 들보에 걸쳐 단다 */
+  padding: calc(var(--rim) + 12px) var(--rim) calc(var(--rim) + var(--sill) * 0.42);
+  overflow: clip;
+}
+
+/* ── 로고부터 단추까지 왼쪽에 한 줄로 ── */
+.cover-desk {
+  /* 창이 좁아도 숙박부가 들어갈 만큼은 차지한다 */
+  --col: min(max(46 * var(--vw), 470px), 84 * var(--vh));
+  --enter: min(var(--col) * 0.76, 500px);
+  display: grid;
+  grid-template: minmax(0, 53fr) auto minmax(0, 47fr) auto auto / minmax(0, 1fr);
+  justify-items: center;
+  width: var(--col);
+  height: 100%;
+  margin-left: max(12px, 30.2 * var(--vw) - var(--col) / 2 - var(--rim));
+}
+.logo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 8px rgba(6, 6, 22, 0.6));
+  user-select: none;
+}
+.tale {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 2px 0 6px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: min(26px, var(--col) * 0.0393);
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fbeedb;
+  text-shadow:
+    0 2px 3px rgba(8, 8, 26, 0.9),
+    0 0 12px rgba(8, 8, 26, 0.7);
+  background: radial-gradient(closest-side, rgba(20, 23, 52, 0.62), transparent);
+}
+/* 양끝의 금줄과 마름모 */
+.tale::before,
+.tale::after {
+  content: '';
+  width: 56px;
+  height: 11px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 11'%3E%3Cpath d='M0 5.5h46' stroke='%23e9c783' stroke-width='1.6'/%3E%3Cpath d='M45 5.5 50.5 0 56 5.5 50.5 11z' fill='%23e9c783'/%3E%3C/svg%3E")
+    50% / contain no-repeat;
+}
+.tale::after {
+  transform: scaleX(-1);
+}
+
+/* ── 열쇠표 셋 ── */
+.keys {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  container-type: size;
+}
+.key {
+  --one: min(27.8 * var(--cqw), 74.9 * var(--cqh));
+  --w: var(--one);
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.335);
+  margin: 0 calc(var(--one) * 0.575 - var(--w) / 2);
+  cursor: pointer;
+}
+/* scale로 키우면 아홉 조각의 이음매가 드러난다 */
+.key.on {
+  --w: calc(var(--one) * 1.045);
+}
+/* 밧줄을 건 놋쇠 못 */
+.key::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--w) * -0.035);
+  z-index: 1;
+  width: calc(var(--w) * 0.1);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 36% 30%, #ffe9b0, #d99c38 46%, #7a4a14 88%);
+  border-radius: 50%;
+  box-shadow: 0 3px 3px rgba(6, 6, 22, 0.7);
+  transform: translateX(-50%);
+}
+/* 밧줄 끝을 축으로 흔들린다. 그림은 안쪽의 표에 붙인다. 움직이는 요소의 그림을 받지 못하면 크롬이 프레임마다 다시 청한다 */
+.key-sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  animation:
+    key-sway 5.6s ease-in-out infinite alternate,
+    key-hang 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  will-change: transform;
+}
+.key:nth-of-type(2) .key-sway {
+  animation-duration: 6.7s, 0.5s;
+  animation-delay: -2.3s, 0.08s;
+}
+.key:nth-of-type(3) .key-sway {
+  animation-duration: 6.1s, 0.5s;
+  animation-delay: -4.4s, 0.16s;
+}
+.key-tag {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 7px 6px rgba(6, 6, 22, 0.6));
+}
+.key:hover .key-tag {
+  filter: brightness(1.06) drop-shadow(0 7px 6px rgba(6, 6, 22, 0.6));
+}
+@keyframes key-sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes key-hang {
+  from {
+    translate: 0 -46px;
+    opacity: 0;
+  }
+}
+/* 위의 구멍과 아래의 눈 언덕은 그대로 두고 가운데만 줄인다 */
+.key-tag::before,
+.key-tag::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/tag-cream.webp') 250 110 215 fill / calc(var(--w) * 0.481) calc(var(--w) * 0.2115)
+    calc(var(--w) * 0.4135) stretch;
+  background: linear-gradient(#f2d5b6 0 0) 50% 84% / 80% 62% no-repeat;
+  filter: var(--joint);
+}
+.key-tag::after {
+  border-image-source: url('../art/img/ui/tag-red.webp');
+  background-image: linear-gradient(#672126 0 0);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.key.on .key-tag::after {
+  opacity: 1;
+}
+/* 붉은 표가 다 덮은 뒤에 빠진다. 두 그림의 모서리가 조금 달라 겹쳐 두면 삐져나온다 */
+.key.on .key-tag::before {
+  opacity: 0;
+  transition: opacity 0.1s 0.16s;
+}
+.key b {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 34.5%;
+  height: 27%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.174);
+  line-height: 1.12;
+  color: #3b2017;
+}
+.key svg:not(.glints) {
+  position: absolute;
+  left: 50%;
+  top: 67.2%;
+  width: 38%;
+  color: #55301f;
+  transform: translateX(-50%);
+}
+.key.on b,
+.key.on svg:not(.glints) {
+  color: #f8e6cb;
+}
+.key.on b {
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+}
+.glints {
+  position: absolute;
+  left: -15%;
+  top: 6%;
+  width: 34%;
+  overflow: visible;
+  fill: #e6ad43;
+  filter: drop-shadow(0 2px 2px rgba(6, 6, 22, 0.7));
+  opacity: 0;
+}
+.key.on .glints {
+  opacity: 1;
+  animation: key-glint 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes key-glint {
+  from {
+    opacity: 0;
+    transform: translate(26%, 26%) scale(0.3);
+  }
+}
+.key:has(:focus-visible) {
+  outline: 4px solid var(--mustard);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* ── 단추와 눈 덮인 들보. 들보에는 오늘의 자리를 적는다 ── */
+.go {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.cover .btn.enter {
+  --h: clamp(60px, 10 * var(--vh), 92px);
+  width: var(--enter);
+  margin-top: 20px;
+  /* 단추가 폭에 견주어 높은 태블릿에서도 눈송이가 금테에 닿지 않는다 */
+  font-size: min(0.4 * var(--h), 0.078 * var(--enter));
+}
+.beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: calc(var(--rim) + var(--sill));
+  background:
+    linear-gradient(rgba(255, 190, 120, 0.1), rgba(26, 9, 5, 0.35)),
+    var(--wood-deep) url('../art/img/ui/wood.webp') 50% 72% / max(104%, 1500px) auto;
+  box-shadow: 0 -5px 16px rgba(8, 6, 20, 0.6);
+}
+.beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18px;
+  height: 52px;
+  background: url('../art/img/ui/snow-cap.webp') 50% 0 / 660px 100% repeat-x;
+}
+.sill {
+  position: absolute;
+  left: calc(max(30.2 * var(--vw), var(--col) / 2 + 12px + var(--rim)) + var(--enter) / 2 + 20px);
+  right: calc(var(--rim) + 22px);
+  bottom: var(--rim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  /* 고드름처럼 늘어진 눈에 글이 닿지 않게 들보의 아래쪽에 적는다 */
+  height: calc(var(--sill) - 13px);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #000;
+}
+/* 들보에 못 박은 작은 푯말 */
+.sill-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px 1px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--ink);
+  text-shadow: none;
+}
+.sill-link::before {
+  content: '';
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  background: var(--cream) url('../art/img/ui/paper.webp') 50% / 300px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.9),
+    0 0 0 1.5px rgba(82, 40, 22, 0.75),
+    0 3px 5px var(--drop);
+}
+.sill-link::after {
+  content: '';
+  border: solid transparent;
+  border-width: 8px 6px 0;
+  border-top-color: var(--wine);
+}
+.sill-link:hover::before {
+  filter: brightness(1.06);
+}

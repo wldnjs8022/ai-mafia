@@ -115,7 +115,7 @@ function troubleFrom(error: unknown): LlmError {
   }
   return new LlmError(
     'unreachable',
-    'Anthropic API가 이 모델로는 답할 수 없다고 했어요. 로비로 나가서 다른 모델을 골라 주세요.',
+    'Anthropic API가 이 모델로는 답할 수 없다고 했어요. 처음 화면으로 나가서 다른 모델을 골라 주세요.',
   );
 }
 
@@ -134,7 +134,9 @@ function notReady(error: unknown): Readiness {
     };
   }
   const { code, message } = troubleFrom(error);
-  return { ready: false, note: message, command: code === 'not_ready' ? 'ant auth login' : null };
+  if (code !== 'not_ready') return { ready: false, note: message, command: null };
+  // 곁에 명령이 함께 보이므로 하는 법까지 되풀이하지 않는다
+  return { ready: false, note: `${message.split('. ')[0]}.`, command: 'ant auth login' };
 }
 
 /** options는 시험에서 가짜 서버를 가리킬 때 쓴다 */

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import '../styles/dialog.css';
-import { useMore } from './more.ts';
+import '../styles/grained.css';
+import { Roll } from './Roll.tsx';
 
 interface DialogProps {
   title: string;
@@ -8,12 +9,15 @@ interface DialogProps {
   /** 없으면 닫을 수 없는 창이다. 무엇이든 골라야 한다 */
   onClose?: () => void;
   wide?: boolean;
+  /** 명판에 대신 적을 짧은 말. 제목이 길면 이렇게 하고 제목은 종이 위에 따로 크게 적는다 */
+  sign?: string;
+  /** 종이 한 장 말고 다른 물건을 펼칠 때 그 물건의 이름. 굴러가는 칸은 그 안에서 스스로 만든다 */
+  thing?: string;
 }
 
-/** 판 위에 올려놓는 종이 한 장. 여는 동안 뒤는 만질 수 없다 */
-export function Dialog({ title, children, onClose, wide = false }: DialogProps) {
+/** 어두워진 무대 위에 올려놓는 물건 하나. 보통은 종이 한 장이다. 펼쳐 둔 동안 뒤는 만질 수 없다 */
+export function Dialog({ title, children, onClose, wide = false, sign, thing }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { end, more } = useMore();
   // 화면에서 떼어 내기 전에 닫아야 브라우저가 창을 연 단추로 초점을 돌려준다
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -23,7 +27,7 @@ export function Dialog({ title, children, onClose, wide = false }: DialogProps) 
   return (
     <dialog
       ref={ref}
-      className={`dialog ${wide ? 'wide' : ''}`}
+      className="dialog"
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
@@ -37,22 +41,16 @@ export function Dialog({ title, children, onClose, wide = false }: DialogProps) 
         if (event.target === ref.current) onClose?.();
       }}
     >
-      <div className="dialog-sheet">
+      <div className={`dialog-sheet ${thing ?? 'panel grained'} ${wide ? 'wide' : ''}`}>
         <header className="dialog-head">
-          <h2>{title}</h2>
+          {sign ? <p className="plaque">{sign}</p> : <h2 className="plaque">{title}</h2>}
           {onClose && (
-            <button type="button" className="dialog-close" onClick={onClose}>
+            <button type="button" className="btn dialog-close" onClick={onClose}>
               닫기
             </button>
           )}
         </header>
-        <div className="dialog-body">
-          {children}
-          <p className={`dialog-more ${more ? 'on' : ''}`} aria-hidden="true">
-            아래에 더 있어요
-          </p>
-          <span className="dialog-end" ref={end} />
-        </div>
+        {thing ? children : <Roll label={wide ? title : undefined}>{children}</Roll>}
       </div>
     </dialog>
   );

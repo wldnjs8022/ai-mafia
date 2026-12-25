@@ -1,0 +1,337 @@
+/* 결말의 첫 장을 세로 화면과 가로로 든 전화기에 맞춰 다시 짠다. finale.css 뒤에 불러야 한다 */
+
+/* ── 세로로 긴 화면. 제목, 쪽지, 두 줄로 선 사람들, 종이가 위에서 아래로 놓인다 ── */
+@media (max-aspect-ratio: 1/1) {
+  .finale {
+    display: grid;
+    grid-template:
+      'title' auto
+      'note' auto
+      'cast' minmax(calc(var(--room) - var(--tale)), 1fr)
+      'tale' var(--tale)
+      'desk' auto
+      / 100%;
+    height: auto;
+    min-height: calc(100svh / var(--zoom));
+    padding: var(--rim);
+    --title: min(420px, 60 * var(--vw), 25 * var(--vh));
+    /* 종이와 단추가 비켜난 만큼 사람들이 커진다. 장의 높이는 그대로여서 아래의 기록이 밀리지 않는다 */
+    --room: 440px;
+    --tale: calc(var(--panel, 148px) + 32px);
+  }
+  .finale-over {
+    --room: 377px;
+    --tale: 0px;
+  }
+  .finale .backdrop img {
+    object-position: 50% 0;
+  }
+  .finale-head {
+    display: contents;
+  }
+  .finale-title,
+  .finale-over .finale-title {
+    grid-area: title;
+    justify-self: center;
+    /* 내려오는 쪽지는 제목 뒤로 지나간다 */
+    z-index: 2;
+    margin-top: 6px;
+    transform: none;
+  }
+  .finale-over .finale-note {
+    transform: none;
+  }
+  /* 띠의 글은 제목만큼 작아지지 않는다. 글이 아니라 제목에 견줘 겹쳐야 띠가 획을 자르지 않는다 */
+  .finale-ribbon {
+    margin-top: calc(var(--title) * -0.03);
+    font-size: max(17px, var(--title) * 0.062);
+  }
+  .finale-note {
+    --hidden: calc(var(--title) * 0.7);
+    grid-area: note;
+    justify-self: center;
+    z-index: 1;
+    width: min(100% - 20px, 460px);
+    margin-top: 11px;
+    padding: 10px 15px 11px;
+  }
+  .finale-note::before {
+    left: 13px;
+    right: 13px;
+    height: 400px;
+  }
+  .finale-why {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .finale-mine {
+    gap: 11px;
+    margin-top: 7px;
+    padding-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .finale-mine .card {
+    width: 34px;
+  }
+  .finale-bush {
+    width: 126px;
+  }
+  .finale .fireside {
+    grid-area: tale;
+    align-self: end;
+    position: relative;
+    inset: auto;
+    margin: 0 9px 9px;
+  }
+  .finale-desk,
+  .finale-over .finale-desk {
+    grid-area: desk;
+    position: relative;
+    inset: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+    width: auto;
+    padding: 0 9px 11px;
+  }
+  .finale-more {
+    /* 글이 두 줄이 되어도 키가 그대로다 */
+    min-height: 54px;
+    padding: 5px 8px 7px 42px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .finale-more::before {
+    left: 10px;
+  }
+  .finale-more::after {
+    left: 17px;
+  }
+  .finale .finale-again {
+    --h: 54px;
+    padding: 0 26px 2px;
+    font-size: 19px;
+    white-space: nowrap;
+  }
+  .finale-over .finale-desk {
+    grid-template-columns: 100%;
+  }
+  .finale-over .finale-more {
+    justify-self: stretch;
+  }
+  .finale-over .finale-again {
+    justify-self: center;
+    min-width: 210px;
+  }
+}
+/* 태블릿에서는 종이가 넓어 글이 두 줄이면 다 들어간다 */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .finale {
+    --title: min(420px, 50 * var(--vw), 23 * var(--vh));
+    --room: 455px;
+  }
+  .finale-over {
+    --room: 392px;
+  }
+  .finale-over .finale-more {
+    justify-self: center;
+  }
+}
+/* 큰 태블릿과 세워 둔 모니터 */
+@media (max-aspect-ratio: 1/1) and (min-width: 900px) {
+  .finale {
+    --title: min(520px, 50 * var(--vw), 26 * var(--vh));
+  }
+  .finale-note {
+    width: 520px;
+    padding: 15px 24px 17px;
+  }
+  .finale-why {
+    font-size: 18px;
+  }
+  .finale-mine {
+    margin-top: 10px;
+    padding-top: 11px;
+    font-size: 15px;
+  }
+  .finale-mine .card {
+    width: 42px;
+  }
+  .finale-bush {
+    width: 188px;
+  }
+  .finale .finale-again {
+    --h: 72px;
+    padding: 0 44px 3px;
+    font-size: 26px;
+  }
+}
+/* 키가 작으면 이야기와 단추가 먼저 보이게 쪽지를 맨 아래로 내린다 */
+@media (max-aspect-ratio: 1/1) and (max-width: 599px) and (max-height: 830px),
+  (max-aspect-ratio: 1/1) and (min-width: 600px) and (max-height: 1120px) {
+  .finale {
+    --title: min(420px, 60 * var(--vw), 27 * var(--vh));
+    grid-template:
+      'title' auto
+      'cast' minmax(calc(var(--room) - var(--tale)), 1fr)
+      'tale' var(--tale)
+      'desk' auto
+      'note' auto
+      / 100%;
+  }
+  /* 걸 데가 없으니 커튼 앞에 놓인다 */
+  .finale-note {
+    z-index: 8;
+    margin: 0 0 12px;
+    animation: finale-more 0.5s 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  .finale-note::before {
+    display: none;
+  }
+  /* 아래로 내려가는 단추를 누르면 쪽지부터 보인다 */
+  .records {
+    scroll-margin-top: 214px;
+  }
+}
+/* 종이가 놓여 있는 동안에는 자리가 좁다 */
+@media (max-aspect-ratio: 1/1) and (max-width: 700px), (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .finale:not(.finale-over) .finale-more span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* 폭이 좁은 전화기에서도 단추 둘이 한 줄씩 나란히 놓이게 한다 */
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .finale-more b {
+    font-size: 15px;
+  }
+  .finale .finale-again {
+    padding: 0 18px 2px;
+  }
+}
+
+/* ── 가로로 든 전화기. 제목은 왼쪽에 작게, 사람들은 그 옆에. 종이가 걷히면 제목이 하늘로 오르고
+      사람들이 무대 끝까지 벌려 선다. 쪽지는 굴려서 읽는다 ── */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .finale {
+    display: grid;
+    grid-template:
+      'title cast cast' minmax(calc(364px - var(--tale)), 1fr)
+      'tale tale desk' var(--tale)
+      'note note note' auto
+      / calc(var(--title) + 34px) minmax(0, 1fr) 224px;
+    height: auto;
+    min-height: calc(100svh / var(--zoom));
+    padding: var(--rim);
+    --title: 176px;
+    --tale: calc(var(--panel, 118px) + 34px);
+  }
+  .finale-over {
+    grid-template-areas: 'cast cast cast' 'desk desk desk' 'note note note';
+    --tale: 70px;
+  }
+  .finale-head {
+    display: contents;
+  }
+  .finale-title,
+  .finale-over .finale-title {
+    grid-area: title;
+    align-self: center;
+    justify-self: center;
+    transform: none;
+  }
+  .finale-over .finale-title {
+    grid-area: 1 / 1;
+    align-self: start;
+    z-index: 9;
+    margin-top: 5px;
+    animation: finale-rise 0.6s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+  }
+  @keyframes finale-rise {
+    from {
+      transform: translateY(54px);
+    }
+  }
+  .finale-over .finale-note {
+    transform: none;
+  }
+  .finale-ribbon {
+    font-size: 14px;
+  }
+  .finale-ribbon span::before,
+  .finale-ribbon span::after {
+    display: none;
+  }
+  .finale-note {
+    grid-area: note;
+    justify-self: center;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: calc(100% - 24px);
+    margin: 4px 0 12px;
+    padding: 11px 18px 12px;
+    animation: finale-more 0.5s 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  .finale-note::before {
+    display: none;
+  }
+  .finale-why {
+    flex: 1 1 0;
+    font-size: 16px;
+  }
+  .finale-mine {
+    flex: 0 1 46%;
+    margin: 0;
+    padding: 0 0 0 16px;
+    font-size: 14px;
+    border: 0;
+    border-left: 1px dashed rgba(120, 74, 44, 0.6);
+  }
+  .finale-mine .card {
+    width: 36px;
+  }
+  .finale-bush {
+    display: none;
+  }
+  .finale .fireside {
+    grid-area: tale;
+    align-self: end;
+    position: relative;
+    inset: auto;
+    margin: 0 2px 10px 10px;
+  }
+  .finale-over .fireside {
+    grid-area: desk;
+    margin-right: 226px;
+  }
+  .finale-desk,
+  .finale-over .finale-desk {
+    grid-area: desk;
+    align-self: end;
+    position: relative;
+    inset: auto;
+    gap: 8px 12px;
+    width: auto;
+    padding: 0 10px 10px;
+  }
+  .finale-over .finale-desk {
+    grid-template-columns: minmax(0, 1fr) 204px;
+  }
+  .finale-more {
+    min-height: 60px;
+    padding: 5px 10px 7px 44px;
+    font-size: 14px;
+  }
+  .finale .finale-again {
+    --h: 56px;
+    font-size: 20px;
+  }
+  .records {
+    scroll-margin-top: 150px;
+  }
+}

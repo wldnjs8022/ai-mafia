@@ -1,0 +1,394 @@
+/* 규칙에서 장면으로 보여 주는 장들. 하루, 비밀 카드, 밤에 본 사람, 눈썰미 */
+
+/* 하루: 실로 이어 놓은 다섯 장면 */
+.rules-day ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 2.15fr 1.25fr 1.15fr 1fr;
+  gap: 0 14px;
+}
+.rules-day ol::before {
+  content: '';
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 17px;
+  border-top: 3px dashed #b98a52;
+}
+.rules-day li {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 9px;
+  text-align: center;
+}
+.rules-day li > i {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  font-style: normal;
+  line-height: 1;
+  color: #3f1f0c;
+  background: radial-gradient(circle at 36% 28%, #ffeebb, #e3ab49 48%, #a56a20);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgba(122, 72, 20, 0.55),
+    0 3px 4px rgba(40, 14, 8, 0.5);
+}
+.rules-day p {
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.rules-scene {
+  /* 테두리 안쪽의 높이 */
+  --tall: 126px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: calc(var(--tall) + 10px);
+  overflow: hidden;
+  background: #2a1512;
+  border: 5px solid #fbf1e2;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(82, 40, 22, 0.3),
+    0 5px 8px rgba(40, 14, 8, 0.45);
+}
+.rules-scene .pic {
+  position: absolute;
+  max-width: none;
+}
+/* 칸을 채우는 배경. 통째로 그리고 넘치는 데는 칸이 자른다(base.css의 .photo처럼). --x와 --y는 그림의 어디를 보일지 */
+.rules-scene > .pic:first-child {
+  --x: 50%;
+  --y: 50%;
+  left: var(--x);
+  top: var(--y);
+  width: max(100%, 1.777 * var(--tall));
+  height: auto;
+  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+}
+.rules-day li:is(:nth-child(1), :nth-child(5)) .pic:first-child {
+  --x: 79%;
+}
+.rules-day li:nth-child(2) .pic + .pic {
+  bottom: -46px;
+  width: 116px;
+}
+.rules-day li:nth-child(2) .pic:nth-child(2) {
+  left: 4%;
+}
+.rules-day li:nth-child(2) .pic:nth-child(3) {
+  left: 36%;
+}
+.rules-day li:nth-child(2) .pic:nth-child(4) {
+  right: 3%;
+}
+.rules-day li:nth-child(3) .rules-scene {
+  background: url('../art/img/ui/cloth.webp') 50% / 420px;
+}
+.rules-day li:nth-child(3) .pic:nth-child(1) {
+  inset: auto;
+  left: 50%;
+  bottom: -62px;
+  width: 104px;
+  height: auto;
+  transform: translateX(-50%);
+}
+/* 세 손이 한 사람을 가리킨다 */
+.rules-day li:nth-child(3) .pic + .pic {
+  width: 29px;
+  filter: drop-shadow(0 4px 4px rgba(12, 2, 3, 0.7));
+  transform-origin: 50% 0;
+}
+.rules-day li:nth-child(3) .pic:nth-child(2) {
+  left: calc(50% - 44px);
+  top: 70px;
+  transform: rotate(97deg);
+}
+.rules-day li:nth-child(3) .pic:nth-child(3) {
+  left: calc(50% + 14px);
+  top: 60px;
+  transform: rotate(-106deg);
+}
+.rules-day li:nth-child(3) .pic:nth-child(4) {
+  left: calc(50% - 17px);
+  top: 26px;
+  transform: rotate(186deg);
+}
+.rules-day li:nth-child(4) .rules-scene {
+  background: radial-gradient(ellipse at 50% 100%, #8a5a2c, #2c1614 72%);
+}
+.rules-day li:nth-child(4) .pic:nth-child(1) {
+  inset: auto;
+  left: 50%;
+  bottom: -58px;
+  width: 112px;
+  height: auto;
+  transform: translateX(-50%);
+}
+.rules-day li:nth-child(4) .pic:nth-child(2) {
+  left: 50%;
+  top: -26px;
+  width: 62px;
+  transform: translateX(-50%);
+}
+
+/* 비밀 카드 */
+.rules-secrets {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 34px;
+}
+.rules-secrets h3 {
+  grid-column: 1 / -1;
+}
+.rules-secrets p + p {
+  margin-top: 12px;
+}
+.rules-pair {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 8px;
+}
+.rules-pair .card {
+  width: 142px;
+  transform: rotate(-6deg);
+}
+.rules-pair .card + .card {
+  margin-left: -16px;
+  transform: rotate(5deg) translateY(6px);
+}
+
+/* 밤에 누구를 봤다면 */
+.rules-seen ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 18px;
+}
+.rules-seen li {
+  display: grid;
+  align-content: start;
+  text-align: center;
+}
+.rules-seen .rules-scene {
+  --tall: 122px;
+}
+.rules-seen .rules-scene::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(14, 5, 8, 0.75));
+}
+.rules-seen .rules-scene .pic:first-child {
+  --y: 44%;
+  width: 100%;
+}
+.rules-seen .rules-dolls {
+  position: absolute;
+  left: 14px;
+  bottom: -4px;
+  z-index: 1;
+}
+.rules-seen .rules-doll {
+  width: 48px;
+}
+.rules-seen .rules-doll + .rules-doll {
+  margin-left: -4px;
+}
+.rules-seen h4 {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+}
+.rules-seen li p {
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* 눈썰미: 겨자색 쪽지에 붙은 같은 사람의 두 얼굴 */
+.rules-tell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 24px;
+  width: min(100%, 620px);
+  margin: 0 auto 8px;
+  padding: 18px 26px;
+  isolation: isolate;
+}
+.rules-tell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ecbd58 url('../art/img/ui/paper.webp') 50% / 380px;
+  background-blend-mode: multiply;
+  border-radius: 3px;
+  box-shadow: 0 5px 8px rgba(40, 14, 8, 0.45);
+  transform: rotate(-0.7deg);
+}
+.rules-tell::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 17px;
+  height: 17px;
+  background: radial-gradient(circle at 36% 30%, #ffd9cf, #b0302f 34%, #611416 80%);
+  border-radius: 50%;
+  box-shadow: 1px 4px 3px rgba(40, 14, 8, 0.55);
+}
+.rules-tell h3 {
+  display: block;
+  margin: 0;
+  color: #6d1518;
+}
+.rules-tell h3::before,
+.rules-tell h3::after {
+  content: none;
+}
+.rules-tell > p {
+  grid-column: 1;
+  margin: 0;
+  font-weight: 500;
+  text-align: left;
+}
+.rules-faces {
+  grid-area: 1 / 2 / 3;
+  display: flex;
+  gap: 10px;
+}
+.rules-faces .pic {
+  width: 84px;
+  height: 84px;
+  background: radial-gradient(circle at 50% 30%, #f3d9b0, #c98f58);
+  border: 4px solid #fbf1e2;
+  box-shadow: 0 3px 5px rgba(40, 14, 8, 0.5);
+}
+.rules-faces .pic:first-child {
+  transform: rotate(-3deg);
+}
+.rules-faces .pic:last-child {
+  transform: rotate(4deg) translateY(4px);
+}
+
+@media (max-width: 763px), (max-width: 899px) and (min-height: 800px) {
+  .rules-day ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .rules-day ol::before {
+    left: 47px;
+    right: auto;
+    top: 20px;
+    bottom: 60px;
+    border-top: 0;
+    border-left: 3px dashed #b98a52;
+  }
+  .rules-day li {
+    grid-template: auto / 98px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    text-align: left;
+  }
+  .rules-day li > i {
+    position: absolute;
+    left: -7px;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    margin-top: -8px;
+    font-size: 16px;
+  }
+  .rules-day .rules-scene {
+    --tall: 94px;
+  }
+  .rules-day li:nth-child(2) .pic:nth-child(2),
+  .rules-day li:nth-child(2) .pic:nth-child(4) {
+    display: none;
+  }
+  .rules-day li:nth-child(2) .pic:nth-child(3) {
+    left: 0;
+    bottom: -34px;
+    width: 92px;
+  }
+  .rules-day li:nth-child(3) .pic:nth-child(1) {
+    left: 62%;
+    width: 74px;
+    bottom: -34px;
+  }
+  .rules-day li:nth-child(3) .pic + .pic {
+    width: 22px;
+  }
+  .rules-day li:nth-child(3) .pic:nth-child(2) {
+    left: 18px;
+    top: 52px;
+    transform: rotate(82deg);
+  }
+  .rules-day li:nth-child(3) .pic:nth-child(3) {
+    display: none;
+  }
+  .rules-day li:nth-child(3) .pic:nth-child(4) {
+    left: 37px;
+    top: 27px;
+    transform: rotate(172deg);
+  }
+  .rules-day li:nth-child(4) .pic:nth-child(1) {
+    width: 88px;
+    bottom: -44px;
+  }
+  .rules-day li:nth-child(4) .pic:nth-child(2) {
+    width: 52px;
+  }
+
+  .rules-secrets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rules-pair {
+    margin-bottom: 14px;
+  }
+
+  .rules-seen ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .rules-seen li {
+    grid-template: auto 1fr / 112px minmax(0, 1fr);
+    gap: 0 16px;
+    text-align: left;
+  }
+  .rules-seen .rules-scene {
+    --tall: 110px;
+    grid-row: 1 / 3;
+  }
+  .rules-seen .rules-doll {
+    width: 40px;
+  }
+  .rules-seen h4 {
+    margin-top: 0;
+  }
+}
+@media (max-width: 523px), (min-width: 600px) and (max-width: 758px) and (min-height: 800px) {
+  .rules-tell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 20px 18px 16px;
+  }
+  .rules-faces {
+    grid-area: auto;
+    justify-content: center;
+    margin-top: 8px;
+  }
+}

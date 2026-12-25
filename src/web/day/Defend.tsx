@@ -18,8 +18,10 @@ export function Defend({ session, snap }: { session: Session; snap: Snapshot }) 
   };
   return (
     <form className="defend" onSubmit={submit}>
-      <h2>마지막 변론</h2>
-      <p>{snap.canConfess ? '이 말이 끝나면 처형할지 정합니다. 비밀 카드를 뒤집을 마지막 기회예요.' : '이 말이 끝나면 모두가 처형할지 정합니다.'}</p>
+      <div className="hand-told">
+        <h2>마지막 변론</h2>
+        <p>{snap.canConfess ? '이 말이 끝나면 처형할지 정해요. 비밀 카드를 뒤집을 마지막 기회예요.' : '이 말이 끝나면 모두가 처형할지 정해요.'}</p>
+      </div>
       <textarea
         aria-label="마지막 변론"
         placeholder="왜 내가 마피아가 아닌지…"
@@ -29,7 +31,7 @@ export function Defend({ session, snap }: { session: Session; snap: Snapshot }) 
         onChange={(event) => setText(event.target.value)}
       />
       <div className="acts">
-        <button type="submit" className="btn yellow" disabled={!typing && !confess}>
+        <button type="submit" className="btn red" disabled={!typing && !confess}>
           {confess ? '뒤집고 변론하기' : '변론하기'}
         </button>
         {snap.canConfess && (

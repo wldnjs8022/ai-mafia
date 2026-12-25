@@ -39,13 +39,13 @@ function base(event: GameEvent, { seeAll, claim }: Reader): number {
     case 'silent':
       return 1800;
     case 'confessed':
-      return 5200;
+      return 6000;
     case 'nominated':
       return 3200;
     case 'judged':
       return 4200;
     case 'died':
-      return 6800;
+      return 7600;
     case 'nightfall':
       return event.locked ? 4000 : 2400;
     case 'whisper':

@@ -19,11 +19,11 @@ export function engineOf(connection: Connection): Engine {
 }
 
 /**
- * 하던 판을 이을 AI. 같은 연결이면 로비에서 고른 모델로 잇는다. 막힌 모델을 바꾸라고 안내하는 창이 있다.
- * 연결이 다르면 하던 대로 둔다. 말없이 돈이 드는 쪽으로 넘어갈 수 있다
+ * 하던 판을 이을 AI. 이번에 직접 고른 것(byHand)이면 그것으로 잇는다. 쓰던 AI의 한도가 차서 나온 사람이 있다.
+ * 고른 적이 없으면 하던 연결 그대로 잇고 모델만 맞춘다. 말없이 돈이 드는 쪽으로 넘어갈 수 있다
  */
-export function engineToResume(saved: Engine, chosen: Engine): Engine {
-  return saved && chosen?.connection === saved.connection ? chosen : saved;
+export function engineToResume(saved: Engine, chosen: Engine, byHand = false): Engine {
+  return byHand || (saved && chosen?.connection === saved.connection) ? chosen : saved;
 }
 
 /** 고른 것이 있고 아직 되면 그것, 아니면 준비된 첫 연결, 그것도 없으면 연습 모드 */

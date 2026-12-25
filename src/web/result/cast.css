@@ -1,0 +1,333 @@
+/* 나란히 선 사람들과 그 앞의 커튼 자락, 정체를 적은 명판 */
+.cast {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  /* 양 끝의 여백과, 커튼에 가리는 아랫단 */
+  --edge: calc(var(--rim) + 4px);
+  --sunk: 60px;
+  --slot: calc((100 * var(--cqw) - 2 * var(--edge)) / var(--n));
+  --tall: min(var(--slot) * 2.4, 100 * var(--cqh) - var(--floor) - var(--sky) + var(--sunk));
+  /* 말이 길어 종이가 커지면 사람은 그대로 두고 커튼과 명판만 그만큼 올라온다 */
+  --lift: calc(160px - var(--panel, 160px));
+  /* 뒷이야기가 끝날 때 커튼이 내려오는 거리와, 사람들이 옆에서 벌려 서는 거리 */
+  --drop-in: -90px;
+  --step-in: 0px;
+}
+.finale-over .cast {
+  --lift: 0px;
+}
+.cast-doll,
+.cast-plate {
+  --x: var(--wide-x);
+  --back: var(--wide-back);
+  --turn: var(--wide-turn);
+  position: absolute;
+  left: calc(var(--edge) + var(--x) * (100 * var(--cqw) - 2 * var(--edge)));
+}
+.cast-doll {
+  --deep: calc(13 - var(--back) * 5);
+  z-index: calc(3 - var(--back) * 2);
+  bottom: calc(var(--floor) - var(--sunk) + var(--back) * var(--tall) * 0.045);
+  width: calc(var(--tall) * 0.75);
+  height: calc(var(--tall) * (1 - var(--back) * 0.04));
+  transform: translateX(-50%);
+  transform-origin: 50% 6%;
+  transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.cast-body {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--turn));
+}
+.cast-doll .puppet {
+  transition: filter 0.4s;
+}
+/* 뒷이야기가 끝나면 커튼이 내려간 만큼 자란다. 머리의 높이는 그대로다 */
+.finale-over .cast-doll {
+  transform-origin: 50% 0;
+  animation: cast-grow 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+}
+@keyframes cast-grow {
+  from {
+    transform: translate(calc(-50% + var(--step-in)), -32px) scale(0.88);
+  }
+}
+.cast-doll.dead .puppet {
+  filter: saturate(0.7) brightness(0.84) drop-shadow(0 3px 5px rgba(16, 5, 5, 0.6));
+}
+/* 이야기하는 사람만 밝다. 머리는 제 높이에 두고 앞으로 걸어 나온 만큼 커진다 */
+.listening .cast-doll .cast-body > * {
+  filter: brightness(0.6) saturate(0.85) drop-shadow(0 3px 5px rgba(8, 3, 8, 0.8));
+}
+.listening .cast-doll.cast-told {
+  z-index: 4;
+  transform: translateX(-50%) scale(1.14);
+}
+.listening .cast-doll.cast-told .puppet {
+  filter: brightness(1.05) drop-shadow(0 0 16px rgba(255, 196, 92, 0.55));
+}
+.listening .cast-doll.cast-told .cast-rope {
+  filter: none;
+}
+
+/* 붙잡힌 마피아를 묶은 붉은 천. 인형을 본으로 삼아 몸 밖으로 새지 않는다 */
+.cast-rope {
+  position: absolute;
+  inset: 0;
+  background: url('../art/img/ui/bound.webp') 50% 76% / 104% auto no-repeat;
+  -webkit-mask: var(--body) 50% 100% / contain no-repeat;
+  mask: var(--body) 50% 100% / contain no-repeat;
+}
+
+/* ── 커튼 자락. 술이 달린 위쪽은 그대로 두고 아래 주름만 늘인다 ── */
+.cast-apron,
+.cast-riser {
+  position: absolute;
+  /* 마우스를 따라 밀려도 옆이 비지 않게 화면 밖까지 드리운다 */
+  left: -24px;
+  right: -24px;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/curtain.webp') 230 0 0 fill / var(--swag, 138px) 0 0 stretch;
+}
+.cast-apron {
+  --deep: 17;
+  /* 올라와도 밑이 비지 않게 아래로 더 길다 */
+  bottom: -90px;
+  z-index: 5;
+  height: calc(var(--floor) + 90px);
+  filter: drop-shadow(0 -5px 8px rgba(16, 4, 6, 0.6));
+  transform: translateY(var(--lift));
+  transition: transform 0.4s cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+.cast-riser {
+  display: none;
+}
+
+/* ── 명판 ── */
+.cast-plate {
+  --h: 58px;
+  --deep: 17;
+  z-index: 6;
+  bottom: calc(var(--floor) - 28px);
+  display: grid;
+  grid-template: auto auto / auto auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 6px;
+  isolation: isolate;
+  /* 오른쪽 끝에 선 사람의 명판만 남은 폭에 맞춰 좁아지지 않게 */
+  width: max-content;
+  height: var(--h);
+  padding: 0 14px 3px;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink);
+  transform: translate(-50%, var(--lift));
+  transition: transform 0.4s cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+.finale-over .cast-plate {
+  animation: cast-settle 0.7s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+.finale-over .cast-apron {
+  animation: cast-fall 0.7s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+@keyframes cast-settle {
+  from {
+    transform: translate(calc(-50% + var(--step-in)), var(--drop-in));
+  }
+}
+@keyframes cast-fall {
+  from {
+    transform: translateY(var(--drop-in));
+  }
+}
+.cast-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/plate.webp') 48 fill / 16px stretch;
+  background: linear-gradient(#f0d3b8 0 0) 50% / calc(100% - 18px) calc(100% - 18px) no-repeat;
+  filter: var(--joint) drop-shadow(0 4px 4px var(--drop));
+}
+.cast-name {
+  grid-area: 1 / 2;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #7a4f35;
+}
+.cast-plate b {
+  grid-area: 2 / 2;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.cast-plate .laurel {
+  grid-row: 1 / 3;
+  height: 34px;
+  color: #b98338;
+}
+.cast-plate .laurel.right {
+  grid-column: 3;
+  transform: scaleX(-1);
+}
+.cast-plate.mafia {
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+}
+.cast-plate.mafia::before {
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / 23px 24px stretch;
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - 24px) calc(100% - 24px) no-repeat;
+  filter: var(--joint-red) drop-shadow(0 4px 4px var(--drop));
+}
+.cast-plate.mafia .cast-name {
+  color: #ecc9a2;
+}
+.cast-plate.mafia .laurel {
+  color: #dca54b;
+}
+/* 일곱이 한 줄로 서기에 좁은 창. 월계수까지 달면 명판끼리 포개진다 */
+@media (max-width: 1040px) {
+  .cast.crowded .laurel {
+    display: none;
+  }
+}
+/* 할 말을 고르는 사람의 명판 위에 점이 찍힌다 */
+.cast-thinking {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  width: 46px;
+  height: 25px;
+  background:
+    radial-gradient(circle, var(--ink) 2.6px, transparent 3.2px) 0 0 / 33.3% 100%,
+    var(--cream);
+  background-clip: content-box, border-box;
+  padding: 0 6px;
+  border-radius: 13px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.9),
+    0 3px 5px var(--drop);
+  transform: translateX(-50%);
+  animation: cast-thinking 1.8s calc(var(--x) * -3s) steps(6) infinite alternate;
+}
+@keyframes cast-thinking {
+  to {
+    transform: translate(-50%, -5px);
+  }
+}
+
+/* ── 세로로 긴 화면에서는 두 줄로 선다 ── */
+@media (max-aspect-ratio: 1/1) {
+  .cast {
+    position: relative;
+    inset: auto;
+    grid-area: cast;
+    margin: 0 calc(var(--rim) * -1);
+    --slot: calc((100 * var(--cqw) - 2 * var(--edge)) / (var(--n) + 1) * 2);
+    --lift: 0px;
+    --drop-in: 0px;
+    --floor: 24px;
+    --sunk: calc(var(--tall) * 0.12);
+    /* 이야기하는 동안에는 자리가 낮아 명판이 뒷사람의 얼굴에 닿는다. 그만큼 뒷줄을 더 올려 세운다 */
+    --perch: 22px;
+    --tall: min(var(--slot) * 2.2, (100 * var(--cqh) - 26px - var(--perch)) / 1.52);
+  }
+  .finale-over .cast {
+    --perch: 0px;
+  }
+  .cast-doll,
+  .cast-plate {
+    --x: var(--tall-x);
+    --back: var(--tall-back);
+    --turn: var(--tall-turn);
+  }
+  .cast-doll {
+    bottom: calc(var(--floor) - var(--sunk) + var(--back) * (var(--tall) * 0.7 + var(--perch)));
+    height: calc(var(--tall) * (1 - var(--back) * 0.06));
+  }
+  .cast-apron {
+    bottom: -700px;
+    height: calc(var(--floor) + 700px);
+    --swag: 86px;
+  }
+  /* 뒷줄이 올라선 단. 앞에 드리운 천이 뒷사람의 아랫단을 가린다 */
+  .cast-riser {
+    --deep: 10;
+    display: block;
+    bottom: -8px;
+    z-index: 2;
+    height: calc(var(--floor) + var(--tall) * 0.83 + 32px);
+    filter: brightness(0.72) drop-shadow(0 -4px 6px rgba(16, 4, 6, 0.7));
+    --swag: 62px;
+  }
+  .listening .cast-riser {
+    filter: brightness(0.5) drop-shadow(0 -4px 6px rgba(16, 4, 6, 0.7));
+  }
+  .listening .cast-doll.cast-told {
+    z-index: calc(4 - var(--back) * 3);
+  }
+  .cast-plate {
+    --deep: calc(17 - var(--back) * 7);
+    /* 뒷줄의 명판은 앞사람의 얼굴 위로 올려 건다 */
+    bottom: calc(var(--floor) - 25px + var(--back) * (var(--tall) * 0.83 + 25px));
+  }
+}
+/* 전화기의 작은 명판 */
+@media (max-width: 899px), (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .cast-plate {
+    --h: 50px;
+    padding: 4px 11px 3px;
+  }
+  .cast-plate::before {
+    border-image-width: 13px;
+  }
+  .cast-plate.mafia::before {
+    border-image-width: 18px 19px;
+  }
+  .cast-name {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .cast-plate b {
+    font-size: 17px;
+  }
+  .cast-plate .laurel {
+    display: none;
+  }
+}
+
+/* ── 가로로 든 전화기 ── */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .cast {
+    position: relative;
+    inset: auto;
+    grid-area: cast;
+    --edge: 2px;
+    --lift: 0px;
+    --floor: 24px;
+    --sky: 0px;
+    --sunk: 34px;
+  }
+  .finale-over .cast {
+    --sky: calc(var(--title) * 0.6 + 6px);
+  }
+  .finale-over :is(.cast-doll, .cast-plate) {
+    --step-in: calc((var(--title) + 34px) * (1 - var(--x)));
+  }
+  .cast-apron {
+    left: calc(var(--title) * -1 - 70px);
+    right: calc(var(--rim) * -1 - 24px);
+    bottom: -700px;
+    height: calc(var(--floor) + 700px);
+    --swag: 90px;
+  }
+  .cast-plate {
+    bottom: calc(var(--floor) - 25px);
+  }
+}

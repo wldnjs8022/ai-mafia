@@ -1,19 +1,8 @@
 import type { Emotion, PlayerId } from '../../core/types.ts';
-import { portrait } from '../art/index.ts';
+import { headArt } from '../art/names.ts';
+import { Pic } from '../parts/Pic.tsx';
 
-const cache = new Map<string, string>();
-
-/** 기록에는 같은 얼굴이 수백 번 나온다. SVG를 그대로 심으면 무거워서 그림 한 장으로 바꿔 돌려쓴다 */
-function faceUrl(id: PlayerId, emotion: Emotion): string {
-  const key = `${id}/${emotion}`;
-  const known = cache.get(key);
-  if (known) return known;
-  const svg = portrait(id, emotion, 'head').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  cache.set(key, url);
-  return url;
-}
-
+/** 기록, 개표, 수첩에 나오는 작은 얼굴 */
 export function Face({ id, emotion = 'calm' }: { id: PlayerId; emotion?: Emotion }) {
-  return <img className="face-img" src={faceUrl(id, emotion)} alt="" draggable={false} />;
+  return <Pic className="face-img" name={headArt(id, emotion)} />;
 }

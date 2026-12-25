@@ -1,0 +1,342 @@
+/* 결말의 첫 장. 창을 꽉 채우는 무대 한 장면이다. 사람들은 cast.css, 이야기 종이는 fireside.css에 있다 */
+.finale {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* 전화기의 주소창이 접히고 펴질 때마다 아래의 기록이 밀리지 않게 작은 쪽 높이로 잡는다 */
+  height: calc(100svh / var(--zoom));
+  min-height: 600px;
+  /* 커튼 윗자락의 높이. 이야기하는 동안에는 종이가 놓일 만큼 올라온다 */
+  --floor: calc(var(--rim) + 226px);
+  --title: min(420px, 29 * var(--vw), 45.5 * var(--vh));
+  /* 제목과 그 아래 띠가 쓰는 하늘 */
+  --sky: calc(var(--rim) + var(--title) * 0.49 + 48px);
+}
+.finale-over {
+  --floor: calc(var(--rim) + 136px);
+  --sky: calc(var(--rim) + var(--title) * 0.665 + 12px);
+}
+/* --deep은 마우스를 따라 밀리는 만큼이다(base.css의 .deep). 앞에 선 것일수록 크다 */
+.finale .backdrop {
+  --deep: 5;
+}
+.finale .backdrop img {
+  object-position: 0 50%;
+}
+.finale-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+/* 하늘에 걸린 글이 또렷하게 위를 조금 가라앉힌다 */
+.finale::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(34, 12, 28, 0.3), transparent 40%);
+}
+.finale-head {
+  position: absolute;
+  top: calc(var(--rim) + 9px);
+  left: calc(var(--rim) + 26px);
+  right: calc(var(--rim) + 26px);
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+.finale-title {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  width: var(--title);
+  transform-origin: 0 0;
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+  animation: finale-title 0.7s 0.15s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+/* 구경한 판의 제목은 띠가 없는 대신 두 줄이라 키가 크다 */
+.finale-title:not(:has(.finale-ribbon)) {
+  width: calc(var(--title) * 0.96);
+}
+/* 종이가 걷히면 하늘이 넓어진 만큼 제목이 커지고 쪽지가 비켜선다 */
+.finale-over .finale-title {
+  transform: scale(1.2);
+}
+.finale-over .finale-note {
+  transform: translateX(calc(var(--title) * 0.2));
+}
+.finale-title .pic {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 7px 7px rgba(16, 4, 10, 0.55));
+}
+@keyframes finale-title {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-3deg);
+  }
+}
+/* 양 끝을 접어 넘긴 종이 띠. 제목을 따라 함께 커지고 작아진다 */
+.finale-ribbon {
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  margin-top: -0.85em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: calc(var(--title) * 0.055);
+  line-height: 1;
+  filter: drop-shadow(0 4px 4px rgba(16, 4, 10, 0.55));
+}
+.finale-ribbon span {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6em;
+  height: 2em;
+  padding: 0 1.6em 0.15em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% / 420px;
+  border-radius: 50% / 5px;
+}
+/* 글 양옆의 작은 별 */
+.finale-ribbon span::before,
+.finale-ribbon span::after {
+  content: '';
+  width: 0.56em;
+  height: 0.56em;
+  background: #b98338;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.finale-ribbon::before,
+.finale-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 0.48em;
+  width: 2.9em;
+  height: 1.95em;
+  background:
+    linear-gradient(90deg, rgba(110, 60, 32, 0.1) 40%, rgba(74, 30, 18, 0.72) 74%),
+    url('../art/img/ui/paper.webp') 50% / 300px;
+}
+.finale-ribbon::before {
+  left: -1.75em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 26% 50%);
+}
+.finale-ribbon::after {
+  right: -1.75em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 26% 50%);
+  transform: scaleX(-1);
+}
+
+/* 액자에서 두 줄로 내려 건 쪽지 */
+.finale-note {
+  position: relative;
+  width: 416px;
+  margin-top: 24px;
+  padding: 15px 24px 17px;
+  color: var(--ink);
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% / 460px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 5px rgba(246, 230, 211, 0.75),
+    inset 0 0 0 6px rgba(178, 120, 52, 0.75),
+    0 8px 12px rgba(16, 4, 10, 0.5);
+  transform-origin: 50% -60px;
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+  animation: finale-note 1.1s 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+@keyframes finale-note {
+  from {
+    transform: translateY(calc(-130% - var(--hidden, 50px))) rotate(5deg);
+  }
+}
+.finale-note::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: calc(100% - 9px);
+  height: 90px;
+  border: solid #c4923f;
+  border-width: 0 2px;
+  filter: drop-shadow(2px 1px 1px rgba(16, 4, 10, 0.6));
+}
+.finale-why {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.finale-mine {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 10px;
+  padding-top: 11px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: #5d3a2c;
+  border-top: 1px dashed rgba(120, 74, 44, 0.6);
+}
+.finale-mine b {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+}
+.finale-mine .card {
+  flex: none;
+  width: 42px;
+  transform: rotate(-4deg);
+}
+
+/* 키가 작은 창에서는 쪽지가 사람들의 머리에 닿지 않게 옆으로 눕힌다 */
+@media (max-height: 800px) and (min-width: 1180px) {
+  .finale-note {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: auto;
+    max-width: min(730px, 52 * var(--vw));
+    margin-top: 16px;
+    padding: 13px 24px 15px;
+  }
+  .finale-why {
+    flex: 1 1 0;
+    min-width: 250px;
+  }
+  .finale-mine {
+    margin: 0;
+    padding: 0 0 0 20px;
+    border: 0;
+    border-left: 1px dashed rgba(120, 74, 44, 0.6);
+  }
+}
+@media (max-height: 800px) and (max-width: 1179px) {
+  .finale-note {
+    margin-top: 12px;
+    padding: 11px 20px 12px;
+  }
+  .finale-why {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .finale-mine {
+    margin-top: 7px;
+    padding-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+
+/* 구석마다 눈 덮인 덤불. 잘린 쪽은 액자 뒤에 감춘다 */
+.finale-bush {
+  --deep: 20;
+  position: absolute;
+  bottom: calc(var(--rim) - 14px);
+  z-index: 7;
+  width: 236px;
+  aspect-ratio: 900 / 595;
+  background: url('../art/img/ui/holly.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(0 -2px 6px rgba(16, 4, 6, 0.6));
+  pointer-events: none;
+}
+.finale-bush.left {
+  left: calc(var(--rim) - 23px);
+}
+.finale-bush.right {
+  right: calc(var(--rim) - 23px);
+  transform: scaleX(-1);
+}
+
+/* ── 커튼 자락 위 ── */
+.finale-desk,
+.finale .fireside {
+  position: absolute;
+  right: calc(var(--rim) + 42px);
+  bottom: calc(var(--rim) + 10px);
+  z-index: 8;
+}
+.finale .fireside {
+  left: calc(var(--rim) + 18px);
+  margin-right: 284px;
+}
+.finale-desk {
+  display: grid;
+  gap: 14px;
+  width: 264px;
+}
+.finale-over .finale-desk {
+  grid-template-columns: minmax(0, 1fr) 264px;
+  align-items: end;
+  left: calc(var(--rim) + 168px);
+  width: auto;
+}
+/* 커튼에 꽂아 둔 종이 꼬리표 */
+.finale-more {
+  position: relative;
+  padding: 8px 14px 10px 50px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% / 420px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.9),
+    0 4px 6px var(--drop);
+  transition: transform 0.12s;
+}
+.finale-more:hover {
+  transform: translateY(2px);
+}
+.finale-more b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 17px;
+}
+.finale-more::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: calc(50% - 13px);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #8f2f33, var(--wine) 60%, var(--wine-deep));
+  box-shadow: 0 2px 3px rgba(58, 33, 27, 0.6);
+}
+.finale-more::after {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: calc(50% - 6px);
+  border: solid transparent;
+  border-width: 8px 5.5px 0;
+  border-top-color: var(--gilt);
+}
+.finale .finale-again {
+  --h: 76px;
+  font-size: 28px;
+  letter-spacing: 1px;
+}
+.finale-over .finale-more {
+  justify-self: start;
+  animation: finale-more 0.4s 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+@keyframes finale-more {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

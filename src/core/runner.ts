@@ -5,7 +5,7 @@
 
 import type { Mind } from '../minds/mind.ts';
 import { applyAnswers, canInterject, interject, pendingRequests, skipEpilogue, skipToVote } from './game.ts';
-import type { Answer, GameEvent, GameState, PlayerId, Request, Utterance } from './types.ts';
+import { HUMAN_ID, type Answer, type GameEvent, type GameState, type PlayerId, type Request, type Utterance } from './types.ts';
 import { viewFor } from './view.ts';
 
 /** AI를 부르지 못했을 때 어떻게 할지. script는 남은 판을 대본으로 잇는다 */
@@ -30,6 +30,15 @@ export interface RunnerPorts {
 interface Command {
   fits(state: GameState): boolean;
   apply(state: GameState): GameState;
+  /** 끼어들어 하려는 말 */
+  utterance?: Utterance;
+}
+
+/** 시켰지만 장면을 다 보여 주지 않아 아직 따르지 못한 것 */
+export interface Waiting {
+  says: Utterance[];
+  /** 투표로 넘어가기로 했는지 */
+  vote: boolean;
 }
 
 /** 그 차례만 넘기면 되는 오류인지 */
@@ -41,7 +50,7 @@ function isPassing(error: unknown): boolean {
 export class GameRunner {
   #state: GameState;
   readonly #ports: RunnerPorts;
-  readonly #commands: Command[] = [];
+  #commands: Command[] = [];
   #wake: (() => void) | null = null;
   #turn: AbortController | null = null;
   #stopped = false;
@@ -55,6 +64,13 @@ export class GameRunner {
 
   get state(): GameState {
     return this.#state;
+  }
+
+  get waiting(): Waiting {
+    return {
+      says: this.#commands.flatMap(({ utterance }) => utterance ?? []),
+      vote: this.#commands.some(({ apply }) => apply === skipToVote),
+    };
   }
 
   /** 끝까지 굴린다. shown은 이미 보여 준 사건의 수. 이어 하면 저장해 둔 seen을 준다 */
@@ -73,7 +89,10 @@ export class GameRunner {
       await this.#orStopped(presented);
       if (this.#stopped || requests.length === 0) break;
 
-      const ordered = await this.#orderedBefore(answers);
+      // 사람 혼자 답하는 차례면 멈춰 둔 동안에도 바로 따른다. 들고 있으면 뒤이어 시킨 것에 밀려 그 답이 사라진다
+      const alone = requests.every(({ playerId }) => playerId === HUMAN_ID);
+      const settled = alone ? answers : answers.then(() => this.#ports.whenFree());
+      const ordered = await this.#orderedBefore(settled, turn.signal);
       if (this.#stopped) break;
       if (ordered) this.#obey();
       else this.#state = applyAnswers(this.#state, await answers);
@@ -87,11 +106,17 @@ export class GameRunner {
     this.#order({
       fits: (state) => canInterject(state, playerId),
       apply: (state) => interject(state, playerId, utterance),
+      utterance,
     });
   }
 
   skipToVote(): void {
     this.#order({ fits: (state) => state.phase === 'discussion', apply: skipToVote });
+  }
+
+  /** 투표로 넘어가기로 한 것을 아직 따르지 않았으면 무른다 */
+  keepTalking(): void {
+    this.#commands = this.#commands.filter(({ apply }) => apply !== skipToVote);
   }
 
   skipEpilogue(): void {
@@ -112,17 +137,15 @@ export class GameRunner {
     this.#wake?.();
   }
 
-  /** 답이 모이기 전에 지시가 왔는지 */
-  async #orderedBefore(answers: Promise<Answer[]>): Promise<boolean> {
+  /** 답을 따를 때가 되기 전에 지시가 왔는지. 왔다가 무른 때에도 그 답은 이미 버렸으니 다시 물어야 한다 */
+  async #orderedBefore(settled: Promise<unknown>, signal: AbortSignal): Promise<boolean> {
     let ready = false;
-    const done = answers
-      .then(() => this.#ports.whenFree())
-      .then(() => {
-        ready = true;
-      });
+    const done = settled.then(() => {
+      ready = true;
+    });
     done.catch(() => {});
-    while (!this.#stopped && this.#commands.length === 0 && !ready) await Promise.race([done, this.#nextWake()]);
-    return this.#commands.length > 0;
+    while (!this.#stopped && !signal.aborted && !ready) await Promise.race([done, this.#nextWake()]);
+    return signal.aborted;
   }
 
   /** 밀린 지시를 한꺼번에 따른다. 하나씩 하면 그사이의 걸음이 사람에게도 AI에게도 헛되이 묻는다 */

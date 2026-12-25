@@ -5,8 +5,8 @@ import type { GameView, PlayerId } from '../../core/types.ts';
 
 /** 처음 밝힌 말 옆에 다는 띠 */
 export const CLAIMED: Record<ClaimedRole, string> = {
-  police: '경찰이라고 밝혔다',
-  doctor: '의사라고 밝혔다',
+  police: '자칭 경찰',
+  doctor: '자칭 의사',
 };
 
 const BY_ITSELF: Record<ClaimedRole, string> = {

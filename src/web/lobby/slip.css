@@ -1,0 +1,99 @@
+/* ── 하던 판, 방금 끝난 판. 로고 아래에 못으로 박아 둔 쪽지 ── */
+.saved {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 30px;
+  margin: 2px 0 16px;
+  padding: 15px 30px 17px 34px;
+  color: var(--ink);
+  filter: drop-shadow(0 8px 7px rgba(6, 6, 22, 0.65));
+  transform: rotate(-0.6deg);
+}
+/* 찢어 낸 수첩 한 장 */
+.saved::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(100deg, rgba(255, 252, 242, 0.55), transparent 40%, rgba(150, 92, 52, 0.22)),
+    var(--cream) url('../art/img/ui/paper.webp') 50% / 420px;
+  clip-path: polygon(
+    0.4% 2%, 12% 0, 31% 1.5%, 50% 0, 74% 1.5%, 99.5% 0, 100% 34%, 99.3% 66%, 99.8% 97%, 94% 100%, 88% 96.5%, 81% 99.5%,
+    73% 97%, 66% 100%, 58% 97.5%, 49% 99.5%, 41% 96.5%, 33% 99.5%, 25% 97%, 17% 100%, 9% 97%, 0 99%, 0.7% 60%, 0 30%
+  );
+}
+/* 양쪽 위 귀퉁이의 놋쇠 못 */
+.saved::after {
+  content: '';
+  position: absolute;
+  inset: 8px 9px auto;
+  height: 13px;
+  background:
+    radial-gradient(circle at 5px 5px, #ffe9b0 1px, #d99c38 4px, #7a4a14 6px, transparent 6.5px) 0 0 / 13px 13px no-repeat,
+    radial-gradient(circle at 5px 5px, #ffe9b0 1px, #d99c38 4px, #7a4a14 6px, transparent 6.5px) 100% 0 / 13px 13px no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(58, 33, 27, 0.6));
+}
+.saved-words,
+.saved-note {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.saved-words p:first-child {
+  font-weight: 700;
+  color: var(--wine);
+}
+/* 좁은 데서는 쉼표 뒤에서 줄을 바꾼다 */
+.saved-words span {
+  display: inline-block;
+}
+/* 누가 이어서 연기하는지 */
+.saved-note {
+  grid-area: 2 / 1;
+}
+.saved-note span {
+  display: block;
+}
+.saved-note.lost span:first-child {
+  font-weight: 700;
+  color: var(--wine);
+}
+.saved h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.saved-go {
+  grid-area: 1 / 2 / 3;
+  display: grid;
+}
+/* 남은 사람들이 단추 너머로 고개를 내민다 */
+.saved-faces {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -5px;
+}
+.saved-faces li {
+  width: 36px;
+}
+.saved-faces li + li {
+  margin-left: -5px;
+}
+.saved-faces .dead {
+  filter: grayscale(1) contrast(0.75);
+}
+.saved .btn {
+  --h: 56px;
+  z-index: 1;
+  min-width: 196px;
+  padding-inline: 26px;
+  font-size: 22px;
+  white-space: nowrap;
+}

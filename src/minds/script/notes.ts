@@ -101,7 +101,7 @@ export function takeNotes(request: Request, view: GameView): Notes {
     });
   }
 
-  // 판마다 다른 눈으로 보게 한다. 게임의 씨앗은 볼 수 없으니 내가 받은 패로 대신한다
+  // 판마다 다른 눈으로 보게 한다. 게임의 씨앗은 볼 수 없으니 내가 받은 카드로 대신한다
   const table = [me.id, role, me.secret?.cardId, me.secret?.otherId, ...people.keys()].join(':');
   const last = view.log.at(-1);
   const now = `${request.kind}:${view.log.length}:${last?.type === 'said' ? last.text : last?.type}`;

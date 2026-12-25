@@ -1,8 +1,7 @@
 // 지금 무대에 무엇이 오르는지. 스냅숏과 다시 보기만으로 정해지는 순수한 계산이다.
 
-import { PLACE_NAMES, ROLE_NAMES } from '../../content/words.ts';
 import type { Emotion, EventOf, GameEvent, GameView, Inner, PlayerId } from '../../core/types.ts';
-import { KEYS_ART, placeArt, roleArt } from '../art/index.ts';
+import { placeArt } from '../art/names.ts';
 import type { Snapshot } from '../session.ts';
 
 export type Scene =
@@ -18,7 +17,8 @@ export type Scene =
 export interface Look {
   /** 다시 보기 시작했을 때 무대에 있던 장면의 열쇠 */
   during: string;
-  playerId: PlayerId;
+  /** 사람이 아니라 단서를 다시 보는 중이면 null */
+  playerId: PlayerId | null;
   /** 아직 한 말이 없으면 null */
   seq: number | null;
 }
@@ -27,7 +27,8 @@ export function sceneFrom(snap: Snapshot, look: Look | null): Scene {
   const live = liveScene(snap);
   if (look?.during !== keyOf(live)) return live;
   const event = snap.view.log.find((one) => one.seq === look.seq);
-  return event ? { kind: 'event', event, replay: true, counting: false } : { kind: 'intro', playerId: look.playerId };
+  if (event) return { kind: 'event', event, replay: true, counting: false };
+  return look.playerId ? { kind: 'intro', playerId: look.playerId } : live;
 }
 
 function liveScene({ now, ask, phase, counting }: Snapshot): Scene {
@@ -51,7 +52,7 @@ export function keyOf(scene: Scene): string {
   }
 }
 
-/** 무대 가운데 크게 설 사람 */
+/** 무대 앞으로 크게 나설 사람 */
 export function personIn(scene: Scene): PlayerId | null {
   if (scene.kind === 'intro') return scene.playerId;
   if (scene.kind !== 'event') return null;
@@ -77,26 +78,21 @@ export function personIn(scene: Scene): PlayerId | null {
   }
 }
 
-export interface Prop {
-  svg: string;
-  band: string;
-}
-
-/** 사람이 없는 장면에서 사람 대신 놓일 패 */
-export function propIn(scene: Scene): Prop | null {
+/** 사람이 없는 장면에서 사람 대신 앞으로 나올 그림의 이름 */
+export function propIn(scene: Scene): string | null {
   if (scene.kind !== 'event') return null;
   const { event } = scene;
   switch (event.type) {
     case 'opening':
-      return { svg: roleArt('citizen'), band: '설야장' };
+      return 'event/opening';
     case 'morning':
-      if (event.locked) return { svg: KEYS_ART, band: '열쇠' };
-      return event.victimId ? null : { svg: roleArt('doctor'), band: ROLE_NAMES.doctor };
+      if (event.locked) return 'event/keys';
+      return event.victimId ? null : 'event/saved';
     case 'brink':
-      return { svg: roleArt('mafia'), band: ROLE_NAMES.mafia };
+      return 'event/brink';
     case 'trace':
     case 'walked':
-      return { svg: placeArt(event.place), band: PLACE_NAMES[event.place] };
+      return placeArt(event.place);
     default:
       return null;
   }
@@ -120,6 +116,30 @@ export function lastSceneOf(view: GameView, id: PlayerId): GameEvent | null {
 export function moodOf(view: GameView, id: PlayerId): Emotion {
   const said = lastSaid(view, id);
   return said && said.day === view.day ? said.emotion : 'calm';
+}
+
+/** 모두가 함께 놀라거나 가라앉는 순간의 표정. 모두가 아는 일에만 맞춰 바뀌므로 표정으로 정체가 새지 않는다 */
+export function crowdMood(scene: Scene, id: PlayerId): Emotion | null {
+  if (scene.kind !== 'event') return null;
+  const { event } = scene;
+  switch (event.type) {
+    case 'opening':
+      return 'surprised';
+    case 'morning':
+      return event.locked ? 'nervous' : event.victimId ? 'surprised' : null;
+    case 'brink':
+      return 'nervous';
+    case 'confessed':
+      return event.playerId === id ? null : 'surprised';
+    case 'nominated':
+      return !scene.counting && event.nomineeId === id ? 'surprised' : null;
+    case 'judged':
+      return event.nomineeId === id ? (scene.counting ? 'nervous' : event.executed ? 'sad' : 'smug') : null;
+    case 'died':
+      return event.cause === 'executed' && event.role === 'mafia' ? 'smug' : 'sad';
+    default:
+      return null;
+  }
 }
 
 /** 오늘 마지막으로 한 말에 거짓이 섞였는지. 속마음을 볼 수 없으면 언제나 false */

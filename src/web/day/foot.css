@@ -1,0 +1,16 @@
+/* 아직 하지 못한 내 말. 한 줄을 넘으면 뒤를 줄인다. 폭을 0에서 늘려야 긴 말이 종이를 밀어 넓히지 않는다 */
+.foot-queued {
+  flex: 1;
+  width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.private .foot-queued {
+  color: #f6efff;
+}
+.foot-queued .foot-tag {
+  display: inline-block;
+  margin-right: 8px;
+}

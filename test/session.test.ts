@@ -4,6 +4,7 @@ import { applyAnswers, pendingRequests } from '../src/core/game.ts';
 import { HUMAN_ID, type Answer, type GameEvent, type GameState, type Request } from '../src/core/types.ts';
 import { LlmError } from '../src/llm/llm.ts';
 import type { Mind } from '../src/minds/mind.ts';
+import { nightCall } from '../src/web/night/tonight.ts';
 import { dwell, perBallot } from '../src/web/pace.ts';
 import { Session, type SessionOptions, type Snapshot } from '../src/web/session.ts';
 import { advanceTo, eventsOf, idOf, newGame, plainAnswer, randomChooser, say } from './helpers.ts';
@@ -195,6 +196,71 @@ describe('Session', () => {
     }
   });
 
+  it('막이 닫혀 있는 동안에는 시계도 다음 키도 멈추고, 걷힌 뒤에 제 시간만큼 보여 준다', async () => {
+    const { session } = open(newGame({ humanName: '지원' }), { seen: 0, mindOf: () => never });
+    session.setHidden(true);
+    void session.start();
+    await pass(10_000);
+    session.next();
+    await settle();
+    const { now, paused, holding } = session.snapshot();
+    assert.equal(now?.type, 'opening');
+    assert.ok(!paused && !holding, '사람이 멈춘 것처럼 보이면 안 된다');
+
+    session.setHidden(false);
+    await pass(dwell(now, { seeAll: false, claim: false }, 'normal') - 200);
+    assert.equal(session.snapshot().now?.type, 'opening', '막 뒤에서 흐른 시간은 치지 않는다');
+    await pass(400);
+    assert.equal(session.snapshot().now?.type, 'walked');
+    session.stop();
+  });
+
+  it('화면을 읽어 주는 프로그램에도 첫 소식이 닿는다', async () => {
+    const { session } = open(newGame({ humanName: '지원' }), { seen: 0, mindOf: () => never });
+    void session.start();
+    await settle();
+    assert.match(nightCall(session.snapshot()), /산장 주인이 숨진 채 발견됐다/);
+    session.next();
+    await settle();
+    assert.equal(nightCall(session.snapshot()), '', '그 뒤로는 종이가 알린다');
+    session.stop();
+  });
+
+  it('아침 소식을 보는 동안 시킨 것은 밀려 있다고 알리고, 소식이 끝나면 한 번씩 따른다', async () => {
+    const { session, seen } = open(newGame({ seed: 'leave', humanName: '지원' }), { seen: 0, mindOf: () => never });
+    void session.start();
+    await settle();
+    assert.deepEqual(session.snapshot().queued, { says: [], vote: false });
+    session.skipToVote();
+    session.say('잘 부탁드려요', { toId: null, confess: true });
+    await settle();
+    const { now, queued, canConfess } = session.snapshot();
+    assert.equal(now?.type, 'opening', '보던 소식은 끊지 않는다');
+    assert.deepEqual([queued.says.map(({ text }) => text), queued.vote], [['잘 부탁드려요'], true]);
+    assert.ok(!canConfess, '비밀 카드를 두 번 뒤집겠다고 할 수는 없다');
+    assert.equal(eventsOf(session.state, 'said').length, 0);
+
+    await until(session, ({ view }) => view.log.some(({ type }) => type === 'said'));
+    assert.deepEqual(eventsOf(session.state, 'said').map(({ text }) => text), ['잘 부탁드려요']);
+    assert.deepEqual(session.snapshot().queued, { says: [], vote: false });
+    assert.ok(seen.every((snap) => snap.queued.says.length === 0 || snap.now?.type !== 'said'), '따른 뒤에는 남지 않는다');
+    session.stop();
+  });
+
+  it('투표로 넘어가기는 소식이 끝나기 전에 무를 수 있고, 그러면 첫마디를 다시 묻는다', async () => {
+    const { session } = open(newGame({ seed: 'leave', humanName: '지원' }), { seen: 0 });
+    void session.start();
+    await settle();
+    session.skipToVote();
+    await settle();
+    assert.ok(session.snapshot().queued.vote);
+    session.keepTalking();
+    assert.ok(!session.snapshot().queued.vote);
+    const { view } = await until(session, ({ now }) => now?.type === 'said' || now?.type === 'nominated');
+    assert.equal(view.phase, 'discussion');
+    session.stop();
+  });
+
   it('쓰던 글이 있으면 투표를 미루고, 그 글을 말한 뒤에 투표한다', async () => {
     const state = advanceTo(newGame({ humanName: '지원' }), 'nomination');
     const { session } = open(state);
@@ -283,6 +349,25 @@ describe('Session', () => {
     session.stop();
   });
 
+  it('멈춰 둔 채로 한 대답도 바로 무대에 오르고, 뒤이어 한 말에 밀려 사라지지 않는다', async () => {
+    let state = newGame({ humanName: '지원' });
+    state = applyAnswers(state, [
+      { kind: 'speak', playerId: state.talk.cue!.playerId, utterance: say('지원 씨는 어제 어디 계셨어요?', { toId: HUMAN_ID }) },
+    ]);
+    const { session } = open(state, { mindOf: () => never });
+    void session.start();
+    await settle();
+    session.setPaused(true);
+    session.say('방에 있었어요');
+    await settle();
+    const { now, paused } = session.snapshot();
+    assert.ok(now?.type === 'said' && now.text === '방에 있었어요' && paused);
+    session.say('정말이에요');
+    await settle();
+    assert.deepEqual(eventsOf(session.state, 'said').slice(-2).map(({ text }) => text), ['방에 있었어요', '정말이에요']);
+    session.stop();
+  });
+
   it('다 읽었으면 바로 넘길 수 있다', async () => {
     const { session } = open(newGame({ seed: 'a' }), { seen: 0, mindOf: () => never });
     void session.start();
@@ -315,6 +400,23 @@ describe('Session', () => {
     assert.ok(session.snapshot().scripted);
     assert.ok(eventsOf(session.state, 'said').length > 0);
     assert.equal(saves.at(-1), true);
+    session.stop();
+  });
+
+  it('AI가 고장 났다고 묻는 동안에는 창에 가린 소식이 지나가지 않는다', async () => {
+    const broken: Mind = {
+      decide: async () => {
+        throw new LlmError('limited', '한도에 걸렸어요');
+      },
+    };
+    const { session } = open(newGame(), { seen: 0, mindOf: () => broken });
+    void session.start();
+    await pass(60_000, 5000);
+    assert.equal(session.snapshot().trouble?.code, 'limited');
+    assert.equal(session.snapshot().now?.type, 'opening');
+    session.answerTrouble('script');
+    await pass(7000);
+    assert.notEqual(session.snapshot().now?.type, 'opening');
     session.stop();
   });
 
@@ -408,7 +510,42 @@ describe('Session', () => {
     for (const { view } of nights) assert.equal(view.talk.limit, view.talk.said, '그 수로 누가 죽었는지 짐작할 수 있다');
   });
 
-  it('판을 나가면 남은 장면이 혼자 흘러가지 않고, 저장도 본 데서 멈춘다', async () => {
+  it('보여 주는 중인 장면은 아직 안 본 것으로 저장해, 다시 열면 그 장면부터 보여 준다', async () => {
+    const state = advanceTo(newGame(), 'nomination');
+    const saved: Parameters<NonNullable<SessionOptions['onSave']>>[0][] = [];
+    const mind: Mind = {
+      decide: async (request) =>
+        request.kind === 'nominate' ? { ...plainAnswer(request), targetId: 'duchil' } as Answer : plainAnswer(request),
+    };
+    const first = open(state, { mindOf: () => mind, onSave: (now) => saved.push(now) });
+    void first.session.start();
+    await until(first.session, ({ counting, revealed }) => counting && revealed === 2);
+    first.session.stop();
+
+    const { seen, state: later } = saved.at(-1)!;
+    assert.equal(later.log[seen]?.type, 'nominated');
+    const again = open(later, { seen, mindOf: () => never });
+    void again.session.start();
+    await settle();
+    const { now, counting, revealed } = again.session.snapshot();
+    assert.deepEqual([now?.type, counting, revealed], ['nominated', true, 0]);
+    again.session.stop();
+  });
+
+  it('뒷이야기도 보던 것부터 다시 듣지만, 마지막 것은 떠 있기만 해도 다 본 판이다', async () => {
+    const saved: number[] = [];
+    const { session } = open(advanceTo(newGame({ seed: 'fireside' }), 'epilogue'), { onSave: ({ seen }) => saved.push(seen) });
+    void session.start();
+    const { now } = await until(session, (snap) => snap.now?.type === 'said');
+    assert.equal(session.state.phase, 'over');
+    assert.equal(saved.at(-1), now!.seq);
+    await until(session, (snap) => snap.now!.seq === session.state.log.length - 1);
+    assert.equal(session.snapshot().over, false);
+    assert.equal(saved.at(-1), session.state.log.length);
+    session.stop();
+  });
+
+  it('판을 나가면 남은 장면이 혼자 흘러가지 않고, 저장도 보던 데서 멈춘다', async () => {
     const saved: number[] = [];
     const { session } = open(newGame({ seed: 'leave' }), {
       seen: 0,
@@ -419,7 +556,7 @@ describe('Session', () => {
     void session.start();
     await settle();
     assert.equal(session.snapshot().now?.type, 'opening');
-    assert.equal(saved.at(-1), 1);
+    assert.equal(saved.at(-1), 0);
     session.stop();
     const count = saved.length;
     await pass(120_000, 1000);

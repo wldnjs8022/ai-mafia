@@ -9,7 +9,11 @@
 //   seed   다른 판을 보고 싶을 때 아무 글자
 //   at     개표 장면에서 몇 표까지 뒤집을지
 //   live   있으면 멈추지 않고 연습 모드로 계속 굴러간다
+//   click  장면이 나온 뒤에 이 글이 적힌 단추를 누른다. 쉼표로 여러 개 (click=수첩, click=메뉴,규칙 보기)
+//   keyboard  전화기의 자판이 이만큼(px) 올라온 흉내
+//   trouble  AI가 이 까닭으로 답하지 못했을 때의 창 limited | not_ready | unreachable | refused | bad_reply
 
+import '../src/web/styles/base.css';
 import { createRoot } from 'react-dom/client';
 import { CAST } from '../src/content/index.ts';
 import { claimAt, claimsIn } from '../src/core/claims.ts';
@@ -19,10 +23,13 @@ import { viewFor } from '../src/core/view.ts';
 import { HUMAN_ID, type Answer, type EventOf, type GameEvent, type GameState, type PlayerId, type Request, type Role } from '../src/core/types.ts';
 import { createScriptMind } from '../src/minds/script-mind.ts';
 import type { Mind } from '../src/minds/mind.ts';
+import type { Connection } from '../src/llm/connections.ts';
+import { LlmError, type LlmTrouble } from '../src/llm/llm.ts';
+import { measureZoom } from '../src/web/parts/zoom.ts';
 import { Deal } from '../src/web/screens/Deal.tsx';
+import { Lobby } from '../src/web/screens/Lobby.tsx';
 import { Table } from '../src/web/screens/Table.tsx';
 import { Session } from '../src/web/session.ts';
-import '../src/web/styles/base.css';
 
 const params = new URLSearchParams(location.search);
 const as = params.get('as') ?? 'play';
@@ -42,7 +49,7 @@ interface Scene {
   size?: number;
   /** 대사를 바꿔 넣는다 */
   rewrite?: (event: EventOf<'said'>) => EventOf<'said'>;
-  /** 나에게 묻기 시작하면 이 사람의 패를 누른다 */
+  /** 나에게 묻기 시작하면 이 사람을 누른다 */
   press?: (state: GameState) => PlayerId | undefined;
 }
 
@@ -115,6 +122,73 @@ const SCENES: Record<string, Scene> = {
 
 const script = createScriptMind();
 const frozen: Mind = { decide: () => new Promise(() => {}) };
+const trouble = params.get('trouble') as LlmTrouble | null;
+const broken: Mind = {
+  decide: () => Promise.reject(new LlmError(trouble ?? 'unreachable', 'Claude 계정의 사용량을 다 썼어요. 잠시 뒤에 다시 시도하거나 대본으로 이어 갈 수 있어요.')),
+};
+
+const LOBBIES: Record<string, string> = {
+  lobby: '처음 화면',
+  'lobby-alone': '처음 화면, AI 연결이 없을 때',
+  'lobby-searching': '처음 화면, 연결을 찾는 중',
+  'lobby-saved': '처음 화면, 하던 판이 있을 때',
+  'lobby-ended': '처음 화면, 방금 끝난 판이 있을 때',
+};
+
+const CONNECTIONS: Connection[] = [
+  {
+    id: 'claude-code',
+    name: 'Claude Code',
+    ready: true,
+    note: '이 컴퓨터에 로그인해 둔 Claude 계정의 사용량으로 답해요.',
+    command: null,
+    models: [
+      { id: 'opus', name: 'Opus 5.6', note: '가장 능청스러워요' },
+      { id: 'sonnet', name: 'Sonnet 5.6', note: '연기도 빠르기도 고루 좋아요' },
+      { id: 'haiku', name: 'Haiku 5.5', note: '가장 빨라요' },
+    ],
+    open: () => {
+      throw new Error('장면 모음에서는 부르지 않는다');
+    },
+  },
+  {
+    id: 'api',
+    name: 'Anthropic API',
+    ready: false,
+    note: 'API 키나 로그인이 필요해요.',
+    command: 'ant auth login',
+    models: [],
+    open: () => {
+      throw new Error('장면 모음에서는 부르지 않는다');
+    },
+  },
+];
+
+async function showLobby(name: string) {
+  const kind = name.replace('lobby-', '');
+  const found = kind === 'saved' || kind === 'ended' ? await findScene(SCENES[kind === 'saved' ? 'talk' : 'over']!) : null;
+  const game = found && { ...found, seeAll: as === 'director', marks: [], engine: null };
+  return (
+    <Lobby
+      connections={kind === 'searching' ? null : kind === 'alone' ? [] : CONNECTIONS}
+      onSearchAgain={() => console.log('다시 찾기')}
+      initial={{ cast: CAST.slice(0, 6).map((one) => one.id) }}
+      saved={kind === 'saved' ? game : null}
+      ended={kind === 'ended' ? game : null}
+      onStart={(setup) => console.log('시작', setup)}
+      onResume={() => console.log('이어 하기')}
+    />
+  );
+}
+
+/** 화면에 그 글이 적힌 단추가 나타나면 누른다 */
+function clickInTurn(words: string[]): void {
+  const [word, ...rest] = words;
+  if (!word) return;
+  const button = [...document.querySelectorAll('button')].find((one) => one.textContent?.includes(word) && !one.disabled);
+  if (button) button.click();
+  setTimeout(() => clickInTurn(button ? rest : words), 120);
+}
 
 /** 사람 몫의 답. 아무도 의심하지 않도록 무난하게 */
 function myAnswer(request: Request, state: GameState, turn: number): Answer {
@@ -179,7 +253,12 @@ function Index() {
     <main style={{ background: '#FBFAF5', padding: 28, minHeight: '100%' }}>
       <h1 style={{ fontWeight: 700 }}>장면 모음</h1>
       <ul>
-        {Object.entries<Scene>({ deal: { about: '패 받기', only: ['play', 'director'] }, ...SCENES }).map(([name, { about, only }]) => (
+        {Object.entries(LOBBIES).map(([name, about]) => (
+          <li key={name}>
+            <b>{name}</b> <a href={`?scene=${name}`}>{about}</a>
+          </li>
+        ))}
+        {Object.entries<Scene>({ deal: { about: '카드 받기', only: ['play', 'director'] }, ...SCENES }).map(([name, { about, only }]) => (
           <li key={name}>
             <b>{name}</b> {about}:{' '}
             {(only ?? ['play', 'director', 'audience']).map((who) => (
@@ -194,10 +273,20 @@ function Index() {
   );
 }
 
+/** keyboard=300 이면 전화기 자판이 그만큼 올라온 것처럼 군다 */
+function raiseKeyboard(high: number) {
+  const seen = Object.assign(new EventTarget(), { scale: 1, offsetTop: 0, height: window.innerHeight - high });
+  Object.defineProperty(window, 'visualViewport', { value: seen });
+}
+
 async function show() {
   const root = createRoot(document.getElementById('root')!);
   const name = params.get('scene');
+  if (params.has('keyboard')) raiseKeyboard(Number(params.get('keyboard')));
+  measureZoom();
   if (!name) return root.render(<Index />);
+  clickInTurn((params.get('click') ?? '').split(',').filter(Boolean));
+  if (LOBBIES[name]) return root.render(await showLobby(name));
   if (name === 'deal') {
     const { state } = await findScene({ about: '', waiting: () => true });
     const view = viewFor(state, as === 'play' ? { as: 'player', id: HUMAN_ID } : { as: 'director' });
@@ -208,7 +297,7 @@ async function show() {
   const { state, seen } = await findScene(scene);
   if (scene.rewrite) state.log = state.log.map((event) => (event.seq === seen && event.type === 'said' ? scene.rewrite!(event) : event));
 
-  const mind = live ? script : frozen;
+  const mind = trouble ? broken : live ? script : frozen;
   const session = new Session({
     state,
     seen,
@@ -233,11 +322,12 @@ async function show() {
 
   const pressed = state.players.findIndex((player) => player.id === scene.press?.(state));
   if (pressed < 0) return;
-  // 물음이 화면에 그려진 뒤에 눌러야 고른 것이 된다
+  // 물음이 화면에 그려진 뒤에 눌러야 고른 것이 된다. 화면이 막 열렸을 때의 누름은 버려지므로 고를 때까지 누른다
   const press = () => {
     const seat = document.querySelectorAll<HTMLButtonElement>('.seat')[pressed];
+    if (seat?.ariaPressed === 'true') return;
     if (seat?.ariaPressed) seat.click();
-    else requestAnimationFrame(press);
+    requestAnimationFrame(press);
   };
   press();
 }

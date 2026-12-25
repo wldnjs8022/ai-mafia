@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+import { SECRETS } from '../src/content/index.ts';
 import { josa } from '../src/content/words.ts';
 import { interject, pendingRequests } from '../src/core/game.ts';
 import {
@@ -20,6 +21,7 @@ import { keyOf, lastSaid, sceneFrom, type Look } from '../src/web/day/scene.ts';
 import { nightCall } from '../src/web/night/tonight.ts';
 import { claimsBy } from '../src/web/parts/claims.ts';
 import { clueFrom, quietNights } from '../src/web/parts/clues.ts';
+import { myStory, toMe } from '../src/web/parts/my-story.ts';
 import { sayingsBy } from '../src/web/parts/sayings.ts';
 import { votesBy } from '../src/web/parts/votes.ts';
 import { Session, type Snapshot } from '../src/web/session.ts';
@@ -207,6 +209,37 @@ describe('수첩', () => {
     const opened = seen.find((snap) => !snap.counting && snap.now?.type === 'nominated')!;
     assert.match(pages(opened), new RegExp(`1일째 ${first!.name} 지목`));
     assert.match(pages(seen.at(-1)!), new RegExp(`1일째 ${first!.name} 지목, ${first!.name} 처형 반대`));
+  });
+});
+
+describe('내가 읽는 내 비밀 이야기', () => {
+  const stories = SECRETS.flatMap(({ truth, stake }) => [truth, stake]);
+
+  it('어느 카드에도 너라고 부르는 말이 남지 않는다', () => {
+    for (const text of stories) assert.doesNotMatch(toMe(text), /(?<![가-힣])[너네]/, text);
+  });
+
+  it('너라고 부르는 말만 바뀌고 다른 낱말은 그대로다', () => {
+    const changed = new Set<string>();
+    for (const text of stories) {
+      const after = toMe(text).split(' ');
+      text.split(' ').forEach((word, i, words) => {
+        if (word === after[i]) return;
+        // '네 명'이 '내 명'이 되지 않는지 볼 수 있게, '네'는 뒤에 오는 말까지 적는다
+        changed.add(word === '네' ? `네 ${words[i + 1]}` : word);
+      });
+    }
+    const you = ['너는', '너도', '너를', '너만', '너라는', '너에게', '너에게만', '네가'];
+    const your = ['네 것은', '네 글씨가', '네 배에서', '네 지갑에는'];
+    assert.deepEqual([...changed].sort(), [...you, ...your].sort());
+    assert.equal(toMe('네가 너에게만 준 네 것은 너도 안다'), '내가 나에게만 준 내 것은 나도 안다');
+    const others = '너무 추워서 건너편 네모난 창 너머로 그네와 동네를 보았다';
+    assert.equal(toMe(others), others);
+  });
+
+  it('카드에 적힌 다른 사람의 이름은 건드리지 않는다', () => {
+    const { truth } = myStory({ cardId: 'borrowed-wallet', otherId: 'x' }, () => '너만');
+    assert.match(truth, /^나는 도착한 날 현관에서 너만의 지갑을 주웠다/);
   });
 });
 

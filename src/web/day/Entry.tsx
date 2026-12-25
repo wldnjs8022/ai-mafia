@@ -151,7 +151,7 @@ function Line(props: EntryProps & { event: EventOf<'said'> }) {
       <div>
         <p className="head">
           <b>{name}</b>
-          {claim && <span className="tag yellow">{CLAIMED[claim]}</span>}
+          {claim && <span className="tag gold">{CLAIMED[claim]}</span>}
           {event.kind === 'defense' && <span className="tag red">변론</span>}
           {how}
           {event.standIn && !quietStandIn && <span className="stand-in">대본이 대신한 말</span>}

@@ -24,6 +24,7 @@ export function questionFor(role: Worker, view: GameView): string {
 
 /** 화면을 읽어 주는 프로그램에 알릴 밤의 일과 아침의 첫 소식. 그 밖의 낮에는 종이가 알리므로 비운다 */
 export function nightCall({ scene, view, ask, now, seeAll }: Snapshot): string {
+  if (now?.type === 'opening') return '첫날 아침. 산장 주인이 숨진 채 발견됐다.';
   if (scene === 'day' && now?.type === 'morning') {
     const what = now.locked ? '여벌 열쇠 꾸러미가 사라졌다' : now.victimId ? `밤사이 ${josa(nameIn(view)(now.victimId), '이/가')} 숨졌다` : '아무도 죽지 않았다';
     return `${now.day}일째 아침. ${what}.`;

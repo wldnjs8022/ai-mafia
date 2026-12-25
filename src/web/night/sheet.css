@@ -1,0 +1,527 @@
+/* 아래에 깔리는 크림 종이판 */
+.night-sheet {
+  /* 물음, 귓속말, 밤의 글, 설명, 할 일의 글자 크기 */
+  --ask: 32px;
+  --say: 25px;
+  --low: 22px;
+  --small: 17px;
+  --task: 26px;
+  position: absolute;
+  left: calc(var(--rim) + 16px);
+  right: calc(var(--rim) + 16px);
+  bottom: calc(var(--rim) + 8px);
+  height: var(--sheet);
+  isolation: isolate;
+  color: var(--ink);
+}
+.night-paper {
+  /* 금테 모서리 한 칸의 크기 */
+  --corner: 46px;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  gap: 0 40px;
+  padding: 24px 48px 20px;
+}
+.night-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/panel.webp') 100 fill / var(--corner) stretch;
+  background: linear-gradient(#edd2bb 0 0) 50% / calc(100% - 32px) calc(100% - 32px) no-repeat;
+  filter: var(--joint) drop-shadow(0 8px 10px rgba(5, 3, 10, 0.8));
+}
+/* 오른쪽 아래에 깔린 눈 덮인 산장. 안쪽 금줄에 맞닿고, 파인 귀퉁이만큼 도려낸다(day/sheet.css의 .line::after처럼) */
+.night-paper::after {
+  --in: calc(var(--corner) * 0.305);
+  content: '';
+  position: absolute;
+  right: var(--in);
+  bottom: var(--in);
+  z-index: -1;
+  width: min(60%, 640px);
+  aspect-ratio: 1000 / 226;
+  background: url('../art/img/ui/hills.webp') 0 0 / 100% 100%;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 32%),
+    radial-gradient(
+      circle calc(var(--corner) * 0.9) at calc(100% + var(--in)) calc(100% + var(--in)),
+      transparent 98%,
+      #000
+    );
+  mask-composite: intersect;
+}
+
+/* ── 글 ── */
+.night-talk {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.night-words {
+  max-height: 100%;
+  overflow-y: auto;
+  line-height: 1.52;
+  scrollbar-width: thin;
+  scrollbar-color: #b48a6c transparent;
+}
+/* 자리에 넘치는 글은 useSnug가 한 단계씩 줄인다 */
+.night-words[data-fit='1'] {
+  --snug: 0.86;
+}
+.night-words[data-fit='2'] {
+  --snug: 0.74;
+}
+.night-words[data-fit='3'] {
+  --snug: 0.64;
+  line-height: 1.45;
+}
+/* 그래도 넘치면 아랫줄이 흐려져 더 있다는 것을 알린다 */
+.night-words[data-more] {
+  padding-bottom: 20px;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+.night-sheet h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: max(18px, var(--ask) * var(--snug, 1));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.night-say,
+.night-murmur {
+  font-family: var(--display);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.night-say {
+  font-size: max(15px, var(--say) * var(--snug, 1));
+}
+.night-murmur {
+  font-size: max(16px, var(--low) * var(--snug, 1));
+  color: var(--ash);
+  animation: murmur 1.2s both;
+}
+@keyframes murmur {
+  from {
+    opacity: 0;
+  }
+}
+.night-brief {
+  margin-top: 4px;
+  font-size: max(14px, var(--small) * var(--snug, 1));
+  text-wrap: pretty;
+}
+/* 이름은 종이판의 위쪽 모서리에 명판으로 걸린다 */
+.night-who {
+  position: absolute;
+  left: 34px;
+  top: -25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+}
+.night-who .plaque {
+  --h: 50px;
+  padding-bottom: 3px;
+  font-weight: 800;
+  font-size: 23px;
+}
+
+/* ── 앞에 선 것 ── */
+/* 말하는 사람. 아랫단은 종이판 뒤로 내려간다 */
+.night-speaker {
+  position: absolute;
+  left: calc(var(--rim) * -1 - 10px);
+  bottom: calc(100% - 46px);
+  z-index: -1;
+  width: calc(var(--house) * 0.174);
+  aspect-ratio: 3 / 4;
+  --deep: 17;
+  animation: come 0.45s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translate(-14%, 4%);
+  }
+}
+/* 혼자 보내는 밤의 내 역할 카드 */
+.night-sheet .night-role {
+  position: absolute;
+  left: 24px;
+  bottom: 13px;
+  width: calc(var(--sheet) * 0.86);
+  transform: rotate(-5deg);
+}
+.night-sheet:has(.night-role) .night-paper {
+  padding-left: calc(var(--sheet) * 0.86 + 60px);
+}
+
+/* ── 물음은 왼쪽에, 단추는 오른쪽에 ── */
+.alone .night-paper {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-right: min(24%, 330px);
+}
+.night-sheet.alone .btn {
+  --h: 76px;
+  min-width: 316px;
+  padding-inline: 40px;
+  font-size: 26px;
+}
+
+/* ── 동료의 말은 왼쪽에, 내 답은 오른쪽에 ── */
+.paired .night-paper {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+}
+/* 답을 적는 칸이 있으면 산은 두 단 사이로 비켜 선다 */
+.paired .night-paper:has(form)::after {
+  right: calc(48% + 6px);
+  width: min(32%, 380px);
+  opacity: 0.62;
+}
+.paired .night-paper:has([data-fit='2'], [data-fit='3'])::after {
+  display: none;
+}
+/* 할 일만 적혀 있으면 글을 피해 오른쪽 끝에 앉는다 */
+.paired .night-paper:not(:has(form))::after {
+  width: min(36%, 460px);
+}
+.paired .night-talk {
+  padding-top: 4px;
+}
+.night-task {
+  display: grid;
+  /* 사파리에서는 입력 칸의 타고난 폭이 줄을 종이 밖으로 밀어낸다 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.night-task h2 {
+  --ask: var(--task);
+}
+.night-task .night-brief {
+  margin-top: -6px;
+  font-size: 15px;
+}
+.night-task .speak .btn {
+  min-width: 150px;
+}
+/* 아직 아무도 고르지 않았으면 단추의 불이 꺼져 있다. 적힌 말은 읽혀야 한다 */
+.night-sheet .night-decide .btn.red:is(.unlit, :disabled) {
+  color: #d6b0a5;
+}
+.night-sheet .night-decide .btn.red:is(.unlit, :disabled)::before {
+  filter: saturate(0.6) brightness(0.68);
+}
+
+/* ── 엿듣는 말. 속마음은 보라 쪽지로 옆에 끼워 둔다 ── */
+.night-told .night-paper {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding-bottom: 12px;
+}
+.night-told .night-paper:has(.aside) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+}
+/* 산이 쪽지 위로 고개를 내밀지 않게 낮춘다 */
+.night-told .night-paper:where(:has(.aside))::after {
+  width: min(42%, 430px);
+}
+.night-sheet.night-told .aside {
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 10px 18px 12px;
+  font-size: 17px;
+  transform: rotate(-0.7deg);
+}
+.night-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.night-sheet .night-foot h2 {
+  font-size: 17px;
+  color: var(--ash);
+}
+
+/* 깨어 있는 사람들 */
+.night-awake {
+  display: grid;
+  gap: 7px;
+  font-size: 17px;
+}
+.night-awake li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.night-awake b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+/* 종이판이 낮으면 할 일이 빠듯하게 들어간다 */
+@container night (max-width: 1180px) or (max-height: 880px) {
+  .night-sheet {
+    --task: 22px;
+  }
+  .night-paper {
+    padding-block: 22px 16px;
+  }
+  .night-task {
+    gap: 4px;
+  }
+  .night-task .night-brief {
+    margin-top: -3px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+@container night (max-width: 1180px) or (max-height: 740px) {
+  .night-sheet {
+    --ask: 26px;
+    --say: 22px;
+    --low: 20px;
+    --small: 16px;
+  }
+  .night-paper {
+    gap: 0 28px;
+    padding-inline: 36px;
+  }
+  .alone .night-paper {
+    padding-right: 18%;
+  }
+  .night-sheet.alone .btn {
+    --h: 64px;
+    min-width: 226px;
+    padding-inline: 26px;
+    font-size: 21px;
+  }
+}
+
+/* ── 전화기. 앞에 선 것은 종이판 왼쪽 위에 끼운 작은 그림이 되고 글이 그 옆을 감싼다. 할 일은 아래에 ── */
+@container night (max-width: 760px) or ((min-width: 600px) and (max-width: 899px) and (min-height: 800px)) {
+  .night-sheet {
+    --ask: 22px;
+    --say: 18px;
+    --low: 18px;
+    --small: 16.5px;
+    --task: 18px;
+    --slip: 84px;
+    left: calc(var(--rim) + 4px);
+    right: calc(var(--rim) + 4px);
+    bottom: calc(var(--rim) + 3px);
+  }
+  .night-sheet .night-paper,
+  .night-sheet:has(.night-role) .night-paper {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 6px;
+    padding: 24px 16px 12px;
+  }
+  .night-paper {
+    --corner: 30px;
+  }
+  .night-sheet .night-paper::after {
+    width: 92%;
+    opacity: 0.6;
+  }
+  /* 할 일이 아래에 깔리므로 산은 귓속말 밑의 빈 자리에 앉는다. 자리가 모자라면 옆줄로 밀려나 보이지 않는다 */
+  .night-sheet.paired .night-paper:has(form)::after,
+  .night-sheet.paired .night-paper:not(:has(form))::after {
+    display: none;
+  }
+  .paired .night-talk {
+    display: flex;
+    flex-flow: column wrap;
+    place-content: flex-start space-between;
+    overflow: hidden;
+  }
+  .paired .night-words {
+    width: 100%;
+  }
+  .paired .night-talk::after {
+    content: '';
+    width: 100%;
+    height: 50px;
+    background: url('../art/img/ui/hills.webp') 100% 100% / auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 82%, transparent);
+    mask-composite: intersect;
+    opacity: 0.55;
+  }
+
+  .night-speaker,
+  .night-sheet .night-role {
+    left: 14px;
+    top: -20px;
+    bottom: auto;
+    z-index: 1;
+    width: var(--slip);
+    transform: rotate(-3deg);
+  }
+  .night-speaker {
+    min-height: 0;
+    overflow: hidden;
+    background: #27305c url('../art/img/ui/cloth.webp') 50% / 200px;
+    background-blend-mode: soft-light;
+    border: 4px solid #f4dfc6;
+    border-radius: 7px;
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold),
+      0 0 0 1px rgba(74, 34, 18, 0.65),
+      0 3px 5px var(--drop);
+    animation: none;
+  }
+  /* 그림의 키가 사진 틀을 늘리지 않게 띄워 둔다 */
+  .night-speaker .puppet {
+    position: absolute;
+    width: 128%;
+    height: 128%;
+    margin: 4% 0 0 -14%;
+  }
+  /* 귓속말은 작은 그림 옆에 나란히 적는다. 굴려 보는 글도 그림 밑으로 들어가면 안 된다 */
+  .night-sheet:has(.night-speaker) .night-words,
+  .night-sheet:has(.night-role) .night-words[data-more] {
+    padding-left: calc(var(--slip) + 12px);
+  }
+  /* 긴 귓속말과 내 할 일은 그림을 감싸 흐르며 종이를 다 쓴다 */
+  .night-sheet:has(.night-speaker) .night-words:is([data-fit='2'], [data-fit='3']):not([data-more]) {
+    padding-left: 0;
+  }
+  .night-sheet:has(.night-role) .night-words:not([data-more])::before,
+  .night-sheet:has(.night-speaker) .night-words:is([data-fit='2'], [data-fit='3']):not([data-more])::before {
+    content: '';
+    float: left;
+    width: calc(var(--slip) + 12px);
+    height: calc(var(--slip) * 1.36 - 42px);
+  }
+  .night-sheet:has(.night-speaker) .night-who {
+    left: calc(var(--slip) + 22px);
+  }
+  .night-who {
+    left: 14px;
+    right: 10px;
+    top: -19px;
+    gap: 7px;
+    height: 38px;
+  }
+  .night-who .plaque {
+    --h: 38px;
+    flex: none;
+    padding: 0 20px 2px;
+    font-size: 17px;
+  }
+  .night-who .how {
+    height: auto;
+    padding-block: 3px 4px;
+    line-height: 1.25;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .night-talk {
+    align-content: start;
+  }
+  .night-words[data-fit='1'] {
+    --snug: 0.9;
+  }
+  .night-words[data-fit='2'] {
+    --snug: 0.83;
+  }
+  .night-words[data-fit='3'] {
+    --snug: 0.75;
+  }
+  .night-brief,
+  .night-task .night-brief {
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+  .night-task .night-brief {
+    font-size: 15px;
+  }
+  /* 그림 옆에 제 상자로 서야 두 줄로 고르게 나뉜다 */
+  .night-words h2 {
+    display: flow-root;
+  }
+  .night-words .night-brief {
+    clear: left;
+  }
+  .night-sheet.alone .btn {
+    --h: 50px;
+    justify-self: start;
+    min-width: 0;
+    padding-inline: 24px;
+    font-size: 18px;
+  }
+  .night-task {
+    gap: 5px;
+  }
+  /* 긴 말은 단추 안에서 두 줄이 된다 */
+  .night-task .speak .btn {
+    max-width: 52%;
+    min-width: 0;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .night-told .night-paper:has(.aside) {
+    grid-template: minmax(0, 1fr) fit-content(44%) auto / minmax(0, 1fr);
+  }
+  .night-sheet.night-told .aside {
+    padding: 5px 12px 6px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .night-sheet .night-foot h2 {
+    font-size: 15px;
+  }
+  .night-awake {
+    gap: 3px;
+    font-size: 15px;
+  }
+  .night-awake b {
+    font-size: 17px;
+  }
+}
+@container night (max-width: 760px) and (max-height: 720px) {
+  .night-sheet {
+    --slip: 66px;
+  }
+}
+/* 이름 옆 쪽지가 두 줄이 되면 글에 맞게 줄인다. 그냥 두면 남는 자리를 다 차지한다 */
+@container night (max-width: 380px) {
+  .night-who .how {
+    max-width: 122px;
+    text-wrap: wrap;
+  }
+  /* 두 줄로 접히면 글이 단추의 테에 닿는다 */
+  .night-task .speak .btn {
+    padding-inline: 11px;
+    font-size: 15px;
+  }
+}
+/* 태블릿. 종이가 넓은 만큼 글자를 키운다 */
+@container night ((min-width: 500px) and (max-width: 760px)) or ((min-width: 600px) and (max-width: 899px) and (min-height: 800px)) {
+  .night-sheet {
+    --ask: 26px;
+    --say: 22px;
+    --low: 19px;
+    --small: 17px;
+    --task: 21px;
+    --slip: 84px;
+  }
+  .night-sheet .night-paper,
+  .night-sheet:has(.night-role) .night-paper {
+    padding: 28px 26px 18px;
+  }
+}

@@ -1,0 +1,289 @@
+/* 밤마다 있었던 일. 별이 뜬 하늘 아래 밤마다 창이 하나씩 열려 있다 */
+.nights-storey {
+  background:
+    linear-gradient(transparent calc(100% - 300px), rgba(30, 38, 84, 0.5)),
+    url('../art/img/ui/hills.webp') 50% 100% / max(100%, 700px) auto no-repeat,
+    url('./stars.svg') 50% 0 / 640px,
+    linear-gradient(#0e1430, #1c2449 60%, #333a6b);
+}
+/* 쪽지 뒤로 떠오른 달 */
+.nights-storey::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--rim) + 116px);
+  top: 54px;
+  z-index: -1;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 40%, rgba(196, 150, 84, 0.3) 0 13px, transparent 14px),
+    radial-gradient(circle at 62% 26%, rgba(196, 150, 84, 0.24) 0 9px, transparent 10px),
+    radial-gradient(circle at 70% 48%, rgba(196, 150, 84, 0.2) 0 17px, transparent 18px),
+    url('../art/img/ui/paper.webp') 50% / 300px,
+    #ffe9ae;
+  background-blend-mode: normal, normal, normal, multiply, normal;
+  box-shadow:
+    0 0 0 14px rgba(255, 226, 160, 0.1),
+    0 0 0 34px rgba(255, 226, 160, 0.06),
+    0 5px 10px rgba(4, 6, 20, 0.7);
+}
+.past-nights {
+  display: grid;
+  gap: 52px;
+  padding-top: 72px;
+}
+.past-night {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  align-items: start;
+}
+/* 눈 오는 밤을 내다보는 창. 긴 쪽지를 읽는 동안 곁에 머문다 */
+.past-window {
+  position: sticky;
+  top: calc(var(--rim) + 32px);
+  z-index: 1;
+  padding: 13px;
+  background: url('../art/img/ui/wood.webp') 50% / 560px;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 196, 140, 0.2),
+    0 10px 18px rgba(4, 6, 20, 0.7);
+}
+.past-window span {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #b07a33;
+}
+/* 넘치는 위아래는 칸이 자른다(base.css의 .photo처럼) */
+.past-window .pic {
+  position: absolute;
+  top: 32%;
+  width: 100%;
+  height: auto;
+  transform: translateY(-32%);
+}
+/* 숨진 사람의 창은 영정이 된다. 액자는 그림(ui/mourning)의 위아래를 잘라 가로로 눕힌 것이다 */
+.past-window.gone {
+  container-type: inline-size;
+  margin-top: -26px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.past-window.gone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/mourning.webp') 305 85 215 85 / calc(47.6 * var(--cqw)) calc(13.3 * var(--cqw)) calc(33.6 * var(--cqw)) calc(13.3 * var(--cqw)) stretch;
+  filter: drop-shadow(0 9px 9px rgba(4, 6, 20, 0.7));
+}
+.past-window.gone span {
+  aspect-ratio: 1.41;
+  margin: calc(14.6 * var(--cqw)) calc(9 * var(--cqw)) 0;
+  border-bottom: calc(8.4 * var(--cqw)) solid transparent;
+  box-shadow: none;
+}
+/* 액자의 안쪽은 자는 그림보다 조금 홀쭉하다. 높이에 맞추고 양옆을 자른다 */
+.past-window.gone .pic {
+  left: 50%;
+  top: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-50%);
+  filter: grayscale(0.85) sepia(0.25) brightness(0.8);
+}
+.past-paper {
+  position: relative;
+  margin: 26px 0 0 -26px;
+  padding: 36px 36px 28px 64px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% / 520px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 5px rgba(246, 230, 211, 0.75),
+    inset 0 0 0 6px rgba(178, 120, 52, 0.75),
+    0 9px 14px rgba(4, 6, 20, 0.6);
+}
+.past-day {
+  position: absolute;
+  left: 52px;
+  top: -20px;
+}
+.past-day span {
+  --h: 42px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: var(--h);
+  padding: 0 28px 3px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  white-space: nowrap;
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+}
+.past-day span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / 17px stretch;
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - 18px) calc(100% - 18px) no-repeat;
+  filter: var(--joint-red) drop-shadow(0 3px 4px var(--drop));
+}
+.past-paper h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.4;
+}
+.past-paper dl {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.past-paper dl > div {
+  display: flex;
+  gap: 12px;
+}
+.past-paper dt {
+  flex: none;
+  align-self: flex-start;
+  min-width: 58px;
+  margin-top: 1px;
+  padding: 0 9px 2px;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 15px;
+  color: #4a2d1c;
+  background: #e2bf8d;
+  border-radius: 3px;
+}
+.past-paper dt.mafia {
+  color: var(--cream);
+  background: var(--wine);
+}
+.past-whispers {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+/* 귓속말은 그 방에 있던 사람만 알던 말이라 보라 종이다 */
+.past-whispers li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 66px;
+  padding: 8px 18px 10px 84px;
+  color: #f6efff;
+  background: var(--violet);
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(58, 33, 27, 0.45);
+}
+.past-whispers .face-badge {
+  position: absolute;
+  left: 11px;
+  bottom: 9px;
+  width: 58px;
+}
+.past-who {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #cfc2ee;
+}
+.past-who b {
+  margin-right: 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16px;
+  color: #e8d08f;
+}
+/* 방을 나선 사람들. 간 곳의 사진이 붙어 있다 */
+.past-outings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 11px 22px;
+  margin-top: 16px;
+  padding-top: 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  border-top: 1px dashed rgba(120, 74, 44, 0.6);
+}
+.past-outings li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.past-outings .photo {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 3px solid var(--cream);
+  box-shadow: 0 2px 4px rgba(58, 33, 27, 0.55);
+  transform: rotate(-4deg);
+}
+.past-outings li:nth-child(even) .photo {
+  transform: rotate(3deg);
+}
+
+@media (max-width: 1240px) {
+  .past-night {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+}
+@media (max-width: 699px), (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .nights-storey::after {
+    right: 18px;
+    top: 44px;
+    width: 108px;
+    height: 108px;
+  }
+  .past-nights {
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .past-night {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .past-window {
+    position: relative;
+    top: 0;
+    justify-self: center;
+    width: min(100% - 22px, 400px);
+    padding: 9px;
+  }
+  .past-window.gone {
+    width: min(100%, 420px);
+    margin-top: 0;
+  }
+  .past-paper {
+    /* 날짜 명판이 창틀의 그늘에 묻히지 않게 창보다 위에 둔다 */
+    z-index: 2;
+    margin: 14px 0 0;
+    padding: 30px 17px 20px;
+  }
+  .past-day {
+    left: 14px;
+  }
+  .past-paper h3 {
+    font-size: 22px;
+  }
+  .past-whispers li {
+    padding: 8px 13px 10px 70px;
+  }
+  .past-whispers .face-badge {
+    left: 9px;
+    width: 52px;
+  }
+}

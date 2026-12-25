@@ -1,20 +1,81 @@
-/* 화투판. 색마다 뜻이 있다: 보라는 혼자 아는 것, 노랑은 내 차례와 거짓말, 빨강은 행동과 뒷면 */
+/* 창의 크기로 재는 길이를 :root에서 px로 굳힌다. 사파리는 격자 칸 안의 vw에 zoom을 먹이지 않아, 글로 물려주면 거기서만 어긋난다 */
+@property --vw {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --vh {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* 종이를 오려 겹쳐 만든 산장. 색마다 뜻이 있다: 보라는 혼자 아는 것, 겨자는 내 차례와 거짓말, 포도주색은 행동과 이름판 */
 :root {
-  --ink: #17120f;
-  --paper: #fbfaf5;
-  --red: #d6201a;
-  --yellow: #f7c325;
-  --violet: #4744b4;
-  --blanket: #4b5f33;
-  --blanket-deep: #3c4d28;
-  --ash: #5f5751;
-  --coal: #352d28;
-  --snow: #dcdce6;
-  --drop: rgba(23, 18, 15, 0.42);
+  --ink: #3a211b;
+  --ash: #75503f;
+  --paper: #edd1ba;
+  --cream: #f6e6d3;
+  --wine: #601d20;
+  --wine-deep: #3f1218;
+  --gold: #d6a045;
+  --gilt: #f0cf8b;
+  --mustard: #e5ad3f;
+  --violet: #4b3a7c;
+  --wood: #5a2b1b;
+  --wood-deep: #21100b;
+  --drop: rgba(20, 8, 6, 0.55);
+  /* 아홉 조각으로 늘인 종이의 이음새를 메우는 빛깔. 화면 배율이 125%처럼 어중간하면 조각 사이가 벌어져 뒤의 그림자가 실금으로 보인다 */
+  --joint: drop-shadow(0 0 0 #d8aa58);
+  --joint-red: drop-shadow(0 0 0 #8a4a28);
   --display: 'Hahmlet', 'Nanum Myeongjo', 'Apple SD Gothic Neo', 'Malgun Gothic', serif;
   --body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
-  /* 패의 가로세로 비율 */
-  --ratio: 1.54;
+  /* 둘레를 두른 나무 액자의 두께 */
+  --rim: 28px;
+  /* 큰 화면에서는 글과 단추까지 통째로 키운다. 창의 크기로 재는 길이는 키운 만큼 나눠 써야 맞다 */
+  --zoom: 1;
+  --vw: calc(1vw / var(--zoom));
+  --vh: calc(1dvh / var(--zoom));
+  /* 그릇의 크기로 재는 길이. 사파리는 이것만 zoom을 두 번 먹인다. 그런 브라우저면 parts/zoom.ts가 알아내고 --cq가 도로 나눈다 */
+  --cq: 1;
+  --cqw: calc(1cqw / var(--cq));
+  --cqh: calc(1cqh / var(--cq));
+  /* 초점을 받은 것에 두르는 고리 */
+  --ring: var(--mustard);
+}
+:root.cq-twice {
+  --cq: var(--zoom);
+}
+@media (min-width: 1600px) and (min-height: 860px) {
+  :root {
+    --zoom: 1.2;
+  }
+}
+@media (min-width: 2200px) and (min-height: 1150px) {
+  :root {
+    --zoom: 1.6;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1600px) {
+  :root {
+    --zoom: 2.2;
+  }
+}
+/* 태블릿을 세로로 들면 전화기 화면을 키워서 보여 준다 */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 800px) {
+  :root {
+    --zoom: 1.45;
+  }
+}
+@media (max-width: 1150px), (max-height: 760px) {
+  :root {
+    --rim: 20px;
+  }
+}
+@media (max-width: 899px) {
+  :root {
+    --rim: 11px;
+  }
 }
 
 * {
@@ -26,17 +87,22 @@ body,
 #root {
   height: 100%;
 }
+#root {
+  zoom: var(--zoom);
+}
 body {
   font: 400 17px/1.65 var(--body);
   color: var(--ink);
-  background: var(--blanket);
+  background: var(--wood-deep);
   word-break: keep-all;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
   border: 0;
@@ -52,11 +118,22 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 4px solid var(--yellow);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
-/* 화면이 바뀌면 제목이 초점을 받지만 누를 수 있는 것은 아니다 */
-h1:focus-visible {
+/* 겨자색 고리는 크림색 종이에 묻힌다. 종이 위에서는 포도주색을 두른다 */
+.dialog-sheet.panel,
+.notebook,
+.line:not(.private),
+.script,
+.night-paper,
+.fireside,
+.saved {
+  --ring: var(--wine);
+}
+/* 화면이 바뀌거나 기록을 펼치면 제목이 초점을 받지만 누를 수 있는 것은 아니다 */
+:is(h1, h2):focus-visible {
   outline: 0;
 }
 h1,
@@ -73,8 +150,8 @@ dd {
   font-weight: inherit;
   font-size: inherit;
 }
-[hidden] {
-  display: none !important;
+q {
+  quotes: '“' '”';
 }
 .sr {
   position: absolute;
@@ -83,145 +160,334 @@ dd {
   overflow: hidden;
   clip-path: inset(50%);
 }
-
-/* 패 한 장. 두께는 오른쪽 아래로 떨어지는 단단한 그림자로만 낸다 */
-.card {
+.pic {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+/* 위아래를 잘라 보여 주는 사진. --at은 그림의 어느 높이를 보일지 */
+.photo {
   position: relative;
   display: block;
-  aspect-ratio: 1 / var(--ratio);
-  padding: 4px;
-  border-radius: 7px;
-  background: var(--paper);
-  box-shadow: 3px 4px 0 var(--drop);
-}
-.card > .face {
-  display: block;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
-  border-radius: 3px;
+  background: var(--wood);
 }
-.card.big {
-  padding: 6px;
-  border-radius: 10px;
-  box-shadow: 12px 15px 0 rgba(23, 18, 15, 0.38);
-}
-.art {
-  display: block;
+.photo > .pic {
+  position: absolute;
+  left: 0;
+  top: var(--at, 50%);
   width: 100%;
-  height: 100%;
-}
-.art > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  height: auto;
+  transform: translateY(calc(-1 * var(--at, 50%)));
 }
 
-/* 이름 띠. 화투의 띠처럼 패 위에 세로로 걸린다. 긴 이름은 패 안에서 줄인다. 온전한 이름은 곁의 글에 있다 */
-.band {
+/* 화면을 덮는 배경 그림 */
+.backdrop {
   position: absolute;
-  left: 9px;
-  top: -5px;
-  isolation: isolate;
-  max-height: 100%;
-  padding: 10px 5px 15px;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--ink);
-  background: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
 }
-.band::before {
+.backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* 겹겹이 선 종이. 마우스를 따라 --deep만큼(px) 밀린다. 어디를 보는지는 parts/depth.ts가 -1에서 1 사이로 적는다 */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .deep {
+    translate: calc(var(--look-x, 0) * var(--deep) * 1px) calc(var(--look-y, 0) * var(--deep) * 0.35px);
+    will-change: translate;
+  }
+}
+
+/* 굴려 보는 화면에도 창 둘레에는 나무 액자가 둘려 있다. 무엇보다 앞에 있지만 누르는 것은 막지 않는다 */
+.framed::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* 테두리 빛깔은 그림에 덮여 보이지 않지만, 투명하게 두면 사파리가 액자를 통째로 빼먹는다 */
+  border: 1px solid var(--wood);
+  border-image: url('../art/img/ui/frame.webp') 62 / calc(var(--rim) * 1.42) stretch;
+  /* 조각 사이가 벌어져도 뒤의 장면이 비치지 않게 나무 빛깔을 깔아 둔다 */
+  box-shadow:
+    inset 0 0 0 calc(var(--rim) * 0.64) #7d4636,
+    inset 0 0 0 calc(var(--rim) * 0.87) #2b120a;
+  pointer-events: none;
+}
+
+/* 물건과 사람에 붙이는 종이 이름표 */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 15px 5px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream) url('../art/img/ui/paper.webp') 50% / 300px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.9),
+    0 0 0 1.5px rgba(82, 40, 22, 0.75),
+    0 3px 5px var(--drop);
+}
+
+/* ── 종이판. 그림 한 장을 아홉 조각으로 나눠 늘인다 ──
+   밑에는 같은 빛깔을 조금 안쪽까지만 깐다. 그림이 늦게 와도 글이 읽히고, 자리가 반 픽셀에 걸려도 조각 사이로 뒤가 비치지 않는다. 깔지 못하는 테두리는 --joint가 메운다 */
+.panel,
+.plaque,
+.btn {
+  position: relative;
+  isolation: isolate;
+}
+.panel::before,
+.plaque::before,
+.btn::before {
   content: '';
   position: absolute;
-  inset: 2px;
+  inset: 0;
   z-index: -1;
-  background: var(--paper);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+  border: 1px solid transparent;
+  pointer-events: none;
 }
-.band.mine::before {
-  background: var(--yellow);
+.panel::before {
+  border-image: url('../art/img/ui/panel.webp') 100 fill / var(--corner, 40px) stretch;
+  background: linear-gradient(#edd2bb 0 0) 50% / calc(100% - 32px) calc(100% - 32px) no-repeat;
+  filter: var(--joint) drop-shadow(0 6px 7px var(--drop));
 }
-.big > .band {
-  left: 16px;
-  top: -9px;
-  padding: 16px 8px 24px;
+/* 포도주색 명판. 높이(--h)를 알려 주면 모서리가 찌그러지지 않는다 */
+.plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--h);
+  padding: 0 calc(var(--h) * 0.62);
   font-family: var(--display);
-  font-weight: 900;
-  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+  --h: 48px;
+}
+.plaque::before {
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / calc(var(--h) * 0.396) calc(var(--h) * 0.41) stretch;
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - var(--h) * 0.42) calc(100% - var(--h) * 0.42) no-repeat;
+  filter: var(--joint-red) drop-shadow(0 3px 4px var(--drop));
 }
 
+/* ── 단추 ── */
 .btn {
-  height: 48px;
-  padding: 0 16px;
+  --h: 50px;
+  min-height: var(--h);
+  padding: 0 20px 2px;
+  font-family: var(--display);
   font-weight: 700;
-  font-size: 16px;
-  line-height: 1.2;
-  color: var(--paper);
-  background: var(--coal);
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--ink);
   transition:
     transform 0.12s,
-    background 0.12s;
+    filter 0.12s;
+}
+.btn::before {
+  border-image: url('../art/img/ui/plate.webp') 48 fill / calc(var(--h) * 0.27) stretch;
+  background: linear-gradient(var(--pulp, #f0d3b8) 0 0) 50% / calc(100% - var(--h) * 0.3) calc(100% - var(--h) * 0.3) no-repeat;
+  filter: var(--joint) drop-shadow(0 3px 3px var(--drop));
+}
+.btn.red {
+  --pulp: var(--wine);
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+}
+.btn.red::before {
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / calc(var(--h) * 0.396) calc(var(--h) * 0.41) stretch;
+  background-size: calc(100% - var(--h) * 0.42) calc(100% - var(--h) * 0.42);
+  filter: var(--joint-red) drop-shadow(0 3px 3px var(--drop));
+}
+.btn.yellow {
+  --pulp: #e7b046;
+}
+.btn.yellow::before {
+  border-image-source: url('../art/img/ui/plate-gold.webp');
 }
 .btn:hover:enabled {
-  background: #4a403a;
+  filter: brightness(1.07);
+  transform: translateY(-1px);
 }
 .btn:active:enabled {
   transform: translateY(2px);
 }
 .btn:disabled {
-  color: #a59c94;
+  color: #7c6355;
+  text-shadow: none;
 }
-.btn.red {
-  color: #fff;
-  background: var(--red);
+.btn:disabled::before {
+  filter: grayscale(0.45) brightness(0.78);
 }
-.btn.red:hover:enabled {
-  background: #bb1a15;
+/* 금빛은 바래면 이끼 빛이 된다. 아직 못 누를 때는 크림 종이로 둔다 */
+.btn.yellow:disabled {
+  --pulp: #f0d3b8;
+}
+.btn.yellow:disabled::before {
+  border-image-source: url('../art/img/ui/plate.webp');
 }
 .btn.red:disabled {
-  color: #e9b9b6;
-  background: #7c211d;
+  color: #b98f86;
 }
-.btn.yellow {
-  color: var(--ink);
-  background: var(--yellow);
-}
-.btn.yellow:hover:enabled {
-  background: #ffd34d;
+.btn.red:disabled::before {
+  filter: saturate(0.6) brightness(0.72);
 }
 
-/* 속마음은 보라, 거짓말은 노랑 */
+/* ── 카드. 크림색 테두리 안에 그림, 아래에 명판 ── */
+.card {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  background: linear-gradient(160deg, #f8e8d2, #e3c19c);
+  border-radius: 7%/5.2%;
+  box-shadow:
+    0 0 0 1px rgba(74, 34, 18, 0.65),
+    0 3px 5px var(--drop);
+}
+.card-face {
+  position: absolute;
+  inset: calc(3.6 * var(--cqw));
+  overflow: hidden;
+  border-radius: calc(4.6 * var(--cqw));
+  background: var(--wood);
+  box-shadow: 0 0 0 max(1px, 0.9 * var(--cqw)) var(--gold);
+}
+.card-face .pic {
+  width: 100%;
+  height: 100%;
+  /* 칸과 그림의 비율이 조금 달라도 자르지 않는다. 크롬은 object-fit으로 자른 그림을 거칠게 줄인다 */
+  object-fit: fill;
+}
+.card-plate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(6.4 * var(--cqw));
+  max-width: 88%;
+  padding: calc(2.6 * var(--cqw)) calc(6 * var(--cqw)) calc(3 * var(--cqw));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: max(11px, 11 * var(--cqw));
+  line-height: 1;
+  color: var(--ink);
+  background: linear-gradient(#fbeedb, #e9cba6);
+  border-radius: calc(1.6 * var(--cqw));
+  box-shadow:
+    0 0 0 max(1px, 0.8 * var(--cqw)) var(--gold),
+    0 0 0 max(2px, 1.5 * var(--cqw)) #4a2212,
+    0 calc(1.4 * var(--cqw)) calc(2.4 * var(--cqw)) rgba(20, 8, 6, 0.6);
+  transform: translateX(-50%);
+}
+
+/* 뒷면으로 놓였다가 돌아간다 */
+.turning {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: turn 0.8s calc(0.35s + var(--order) * 0.16s) cubic-bezier(0.5, 0.05, 0.2, 1.15) both;
+}
+.turning-front,
+.turning-back {
+  display: block;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.turning-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.turning .card {
+  width: auto;
+  height: 100%;
+}
+@keyframes turn {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ── 글 옆에 붙는 띠 ── */
+.tag {
+  display: inline-block;
+  padding: 0 8px 1px;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.55;
+  border-radius: 3px;
+}
+.tag.red {
+  color: var(--cream);
+  background: var(--wine);
+}
+.tag.gold {
+  color: #2f1a10;
+  background: var(--mustard);
+}
+.stand-in {
+  padding: 0 7px;
+  font-size: 13px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.75;
+}
+
+/* 속마음은 보라 종이, 거짓말은 겨자 종이에 적혀 끼워져 있다 */
 .aside,
 .lie {
   display: block;
   margin-top: 8px;
-  padding: 8px 14px;
+  padding: 7px 14px 8px;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.55;
+  border-radius: 4px;
+  box-shadow: 0 2px 3px rgba(58, 33, 27, 0.35);
 }
 .aside {
-  color: #fff;
+  color: #f6efff;
   background: var(--violet);
 }
 .lie {
-  color: var(--ink);
-  background: var(--yellow);
-}
-.aside + .lie {
-  margin-top: 0;
+  color: #2f1a10;
+  background: var(--mustard);
 }
 .aside b,
 .lie b {
   margin-right: 10px;
   font-weight: 700;
+}
+.aside b {
+  color: #e8d08f;
+}
+
+.face-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -231,30 +497,7 @@ dd {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.mishap {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  min-height: 100dvh;
-  padding: 24px;
-  text-align: center;
-  color: var(--paper);
-  background: var(--blanket);
-}
-.mishap h1 {
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 30px;
-}
-.mishap p {
-  max-width: 30em;
-}
-.mishap div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+  .turning-back {
+    display: none;
+  }
 }

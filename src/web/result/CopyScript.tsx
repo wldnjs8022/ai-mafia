@@ -30,14 +30,14 @@ export function CopyScript({ view }: { view: GameView }) {
   return (
     <>
       <button type="button" className="btn" onClick={() => void copy()}>
-        <span aria-live="polite">{copied ? '대본을 복사했어요' : '대본 복사하기'}</span>
+        <span aria-live="polite">{copied ? '기록을 복사했어요' : '이 판 기록 복사하기'}</span>
       </button>
       {blocked !== null && (
-        <Dialog title="대본" onClose={() => setBlocked(null)} wide>
+        <Dialog title="기록" onClose={() => setBlocked(null)} wide>
           <p>복사가 막혀 있어요. 글을 모두 골라 두었으니 복사 단축키를 눌러 주세요.</p>
           <textarea
             className="script-text"
-            aria-label="처음부터 끝까지의 대본"
+            aria-label="처음부터 끝까지의 기록"
             readOnly
             ref={field}
             value={blocked}

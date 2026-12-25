@@ -1,0 +1,178 @@
+/* 함께 하기 화면이 창의 크기에 따라 달라지는 것. my-hand.css 다음에 온다 */
+@media (max-height: 760px) {
+  .deal-secret {
+    padding-bottom: 9%;
+  }
+}
+/* 종이가 좁으면 동료의 설명을 얼굴 아래로 내린다 */
+@media (min-width: 900px) and (max-width: 1240px) {
+  .deal-partner {
+    grid-template-columns: 4em minmax(0, 1fr);
+  }
+  .deal-partner p {
+    display: contents;
+  }
+  .deal-partner .card {
+    margin-bottom: 0.4em;
+  }
+  .deal-partner p span {
+    grid-column: 1 / -1;
+    font-size: 0.94em;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1080px) {
+  .deal-pair {
+    width: 3em;
+  }
+  .deal-others .label {
+    padding: 0 5px 2px;
+    font-size: 13px;
+  }
+}
+/* 두 종이 사이가 아주 좁으면 사람들은 셋씩 두 줄로 앉고, 단추는 창이 아니라 종이 사이의 가운데에 온다 */
+@media (min-width: 900px) and (max-width: 1000px) {
+  .deal-others {
+    flex-wrap: wrap;
+    gap: 10px 0;
+  }
+  .deal-others li {
+    flex: 0 0 33%;
+  }
+  .deal-mine + .deal-go {
+    padding-right: calc(var(--side) + 72px);
+  }
+  .deal-mine + .deal-go .btn {
+    min-width: 0;
+    font-size: 20px;
+  }
+  .deal-mine + .deal-go .deal-below {
+    margin-left: -36px;
+  }
+}
+
+/* 세로로 긴 큰 태블릿. 카드를 위에 크게 놓고 종이 두 장은 그 밑에 나란히 놓는다 */
+@media (min-width: 900px) and (max-aspect-ratio: 4/5) {
+  .deal-mine {
+    --card: min(33 * var(--vw), 22 * var(--vh));
+    --left: calc(38 * var(--vw));
+    grid-template: 'cards cards' auto 'me secret' auto 'others others' auto '. .' var(--go) / var(--left) minmax(0, 1fr);
+    gap: 10px 16px;
+    align-content: space-between;
+    font-size: 16px;
+  }
+  .deal-left {
+    padding: 0;
+  }
+  .deal-left::before {
+    content: none;
+  }
+  .deal-me {
+    --hills: 128%;
+    padding-bottom: 27%;
+  }
+  .deal-secret {
+    margin: 0;
+    padding-bottom: 12%;
+  }
+}
+
+/* ── 전화기: 제목, 카드 두 장, 글 순서로 흐른다 ── */
+@media (max-width: 899px) {
+  .deal-mine {
+    --card: min((100 * var(--vw) - 2 * (var(--rim) + var(--side)) - 2px) / 1.97, 200px);
+    grid-template: 'title' auto 'cards' auto 'duty' auto 'secret' auto 'others' auto / minmax(0, 1fr);
+    gap: 14px;
+    align-content: start;
+    padding-bottom: 20px;
+    font-size: 15.5px;
+  }
+  /* 한 장이던 종이를 제목과 글 두 장으로 가르고 그 사이에 카드를 놓는다 */
+  .deal-left,
+  .deal-me {
+    display: contents;
+  }
+  .deal-left::before,
+  .deal-left::after,
+  .deal-me::before,
+  .deal-me::after {
+    content: none;
+  }
+  .deal-title,
+  .deal-duty,
+  .deal-secret {
+    --notch: 40px;
+    margin: 0;
+  }
+  .deal-title::before,
+  .deal-title::after,
+  .deal-duty::before,
+  .deal-duty::after {
+    content: '';
+  }
+  .deal-title {
+    --hills: 0;
+    --wide: calc(100 * var(--vw) - 2 * (var(--rim) + var(--side)) - 48px);
+    grid-area: title;
+    /* 제목 위로 등불과 천이 보인다 */
+    margin-top: clamp(2px, 14 * var(--vh) - 62px, 62px);
+    padding: 15px 24px 17px;
+    font-size: min(29px, var(--wide) / 10.4);
+    text-align: center;
+  }
+  .deal-cards {
+    margin: 2px 0 4px;
+  }
+  .deal-duty {
+    --hills: 100%;
+    grid-area: duty;
+    padding: 12px 24px 20%;
+    text-align: center;
+  }
+  .deal-secret {
+    padding: 14px 24px 18%;
+    transform: none;
+  }
+  .deal-title,
+  .deal-duty {
+    transition:
+      transform 0.5s 0.4s cubic-bezier(0.2, 1.05, 0.4, 1),
+      opacity 0.3s 0.4s;
+  }
+  .wait .deal-title,
+  .wait .deal-duty,
+  .deal-secret.wait {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: none;
+  }
+  .deal-others {
+    flex-wrap: wrap;
+    gap: 14px 6px;
+    padding: 0;
+  }
+  .deal-others li {
+    flex: 0 0 31%;
+    max-width: none;
+  }
+}
+/* 가로로 눕힌 전화기. 카드는 왼쪽에 남아 있고 오른쪽 글만 굴러간다 */
+@media (max-width: 899px) and (orientation: landscape) {
+  .deal-mine {
+    --card: min(21 * var(--vw), 35 * var(--vh));
+    grid-template: 'title duty' auto 'cards duty' 1fr 'cards secret' auto 'cards others' auto / 44% minmax(0, 1fr);
+    gap: 14px 20px;
+  }
+  .deal-title {
+    --wide: calc(40 * var(--vw) - 48px);
+    margin-top: 2px;
+    padding: 9px 24px 11px;
+  }
+  .deal-cards {
+    position: sticky;
+    top: calc(var(--rim) + 34px);
+    align-self: start;
+    margin: 0;
+  }
+}

@@ -3,9 +3,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { josa } from '../../content/words.ts';
 import { MAX_LINE } from '../../core/game.ts';
-import { nameIn } from '../../core/narrate.ts';
+import { hailedIn, nameIn } from '../../core/narrate.ts';
 import type { PlayerId } from '../../core/types.ts';
+import { useSecondPress } from '../parts/second.ts';
 import type { Session, Snapshot } from '../session.ts';
+import { goOn } from './goOn.ts';
+import { SkipTalk } from './SkipTalk.tsx';
 import type { Vote } from './Voting.tsx';
 
 const EVERYONE = 'all';
@@ -37,8 +40,11 @@ export function Speak({ session, snap, vote }: SpeakProps) {
   const mine = ask?.kind === 'speak' ? ask : null;
   const caller = callerOf(snap);
   const others = view.players.filter((player) => player.alive && player.id !== view.meId);
-  const to = chosen ?? held ?? caller ?? EVERYONE;
+  /** 저절로 잡힌 상대가 있어도, 첫머리에서 다른 사람을 불러 세우면 그 사람에게 하는 말이다 */
+  const hailed = view.meId ? hailedIn(text, view.meId, view.players) : null;
+  const to = chosen ?? hailed ?? held ?? caller ?? EVERYONE;
   const sure = asking && snap.canConfess;
+  const isSecond = useSecondPress(sure);
 
   // 쓰는 동안, 그리고 뒤집을지 망설이는 동안에는 다음 말이 밀고 들어오지 않는다
   const typing = text.trim() !== '' || sure;
@@ -99,7 +105,7 @@ export function Speak({ session, snap, vote }: SpeakProps) {
             // 말하고 나면 커서가 여기 남는다. 빈칸에서 누른 스페이스는 다른 곳에서처럼 다음 장면으로 넘긴다
             if (event.key !== ' ' || text || event.nativeEvent.isComposing) return;
             event.preventDefault();
-            session.next();
+            goOn(session);
           }}
         />
         {text.length > MAX_LINE - 60 && (
@@ -113,17 +119,35 @@ export function Speak({ session, snap, vote }: SpeakProps) {
       </form>
       {/* key가 없으면 두 줄이 같은 단추를 물려 써서, Enter를 두 번 누르면 묻기도 전에 카드가 뒤집힌다 */}
       {sure ? (
-        <div key="sure" className="sure" role="group" aria-label="비밀 카드 뒤집기">
+        <div
+          key="sure"
+          className="sure"
+          role="group"
+          aria-label="비밀 카드 뒤집기"
+          // 둘째 누름이 글 위에 떨어지면 초점이 빠져나가 Esc가 듣지 않는다
+          onMouseDownCapture={(event) => isSecond(event) && event.preventDefault()}
+          onClickCapture={(event) => isSecond(event) && event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            setAsking(false);
+          }}
+        >
           <p>정말 뒤집을까요? 모두가 내 비밀을 보고, 되돌릴 수 없어요.</p>
           <button type="button" className="btn yellow" onClick={() => send(true)}>
-            뒤집는다
+            뒤집기
           </button>
           <button type="button" className="btn" autoFocus onClick={() => setAsking(false)}>
             그만두기
           </button>
         </div>
       ) : (
-        <div key="acts" className="acts">
+        <div
+          key="acts"
+          className="acts"
+          // '그만두기'를 빠르게 두 번 누르면 둘째 누름은 그 자리에 돌아온 '투표로 넘어가기'에 떨어진다
+          onClickCapture={(event) => event.detail > 0 && isSecond(event) && event.stopPropagation()}
+        >
           {mine && (
             <button
               type="button"
@@ -141,11 +165,7 @@ export function Speak({ session, snap, vote }: SpeakProps) {
               비밀 카드 뒤집기
             </button>
           )}
-          {snap.canSkipTalk && (
-            <button type="button" className="btn" onClick={() => session.skipToVote()}>
-              투표로 넘어가기
-            </button>
-          )}
+          <SkipTalk session={session} snap={snap} />
           {vote.talking && (
             <button type="button" className="btn" onClick={() => vote.onTalk(false)}>
               투표로 돌아가기
@@ -175,5 +195,5 @@ function Turn({ why, from }: { why: string; from: string | null }) {
 function hint(snap: Snapshot, vote: Vote, whom: string | null): string {
   if (vote.talking) return `${whom ?? '누군가'}의 대답을 듣고 모두 다시 투표해요`;
   if (snap.phase === 'nomination') return '투표 전에 한마디 더 할 수 있어요';
-  return '언제든 끼어들 수 있어요';
+  return snap.talkLeft === null ? '지금 하는 말은 소식이 끝나면 나가요' : '언제든 끼어들 수 있어요';
 }

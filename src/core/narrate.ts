@@ -161,24 +161,28 @@ export function calledAt(text: string, name: string): number[] {
   return spots.filter((at) => /^[\s,"'(]?$/.test(text.charAt(at - 1)) && /^ ?(?:씨|님)/.test(text.slice(at + 1)));
 }
 
-/** 누구에게 한 말인지 글에서 짐작한다. 맨 앞에서 부르거나 물은 사람이 있으면 그 사람, 없으면 가장 뒤에 부른 이름이다 */
-export function guessAddressee(
-  text: string,
-  meId: PlayerId,
-  players: readonly { id: PlayerId; name: string; alive: boolean }[],
-): PlayerId | null {
-  let found: { id: PlayerId; at: number } | null = null;
-  for (const player of players) {
-    if (player.id === meId || !player.alive) continue;
-    const spots = calledAt(text, player.name);
-    const [first] = spots;
-    const last = spots.at(-1);
-    if (first === undefined || last === undefined) continue;
-    // "세라 씨, 만석 씨는 어때요?", "세라 씨 만석 씨 믿어요?", "세라 씨는 왜 만석 씨를 의심해요?"
-    const rest = text.slice(first + given(player.name).length);
+/** 그 자리에서 말을 듣는 사람들 */
+type Listeners = readonly { id: PlayerId; name: string; alive: boolean }[];
+
+/** 맨 앞에서 불러 세운 사람. "세라 씨, 만석 씨는 어때요?", "세라 씨 만석 씨 믿어요?", "세라 씨는 왜 만석 씨를 의심해요?" */
+export function hailedIn(text: string, meId: PlayerId, players: Listeners): PlayerId | null {
+  const hailed = players.find(({ id, name, alive }) => {
+    if (id === meId || !alive) return false;
+    const [first] = calledAt(text, name);
+    if (first === undefined || first > 3) return false;
+    const rest = text.slice(first + given(name).length);
     const beside = players.some((other) => calledAt(rest, other.name).some((at) => /^ ?[씨님]? \S?$/.test(rest.slice(0, at))));
-    if (first <= 3 && (beside || /^ ?[씨님]?(,|[은는] [^.!?]*\?\s*$)/.test(rest))) return player.id;
-    if (!found || last > found.at) found = { id: player.id, at: last };
+    return beside || /^ ?[씨님]?(,|[은는] [^.!?]*\?\s*$)/.test(rest);
+  });
+  return hailed?.id ?? null;
+}
+
+/** 누구에게 한 말인지 글에서 짐작한다. 맨 앞에서 부르거나 물은 사람이 있으면 그 사람, 없으면 가장 뒤에 부른 이름이다 */
+export function guessAddressee(text: string, meId: PlayerId, players: Listeners): PlayerId | null {
+  let found: { id: PlayerId; at: number } | null = null;
+  for (const { id, name, alive } of players) {
+    const last = id === meId || !alive ? undefined : calledAt(text, name).at(-1);
+    if (last !== undefined && (!found || last > found.at)) found = { id, at: last };
   }
-  return found?.id ?? null;
+  return hailedIn(text, meId, players) ?? found?.id ?? null;
 }
