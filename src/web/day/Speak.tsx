@@ -41,7 +41,7 @@ export function Speak({ session, snap, vote }: SpeakProps) {
   const caller = callerOf(snap);
   const others = view.players.filter((player) => player.alive && player.id !== view.meId);
   /** 저절로 잡힌 상대가 있어도, 첫머리에서 다른 사람을 불러 세우면 그 사람에게 하는 말이다 */
-  const hailed = view.meId ? hailedIn(text, view.meId, view.players) : null;
+  const hailed = view.meId ? hailedIn(text, view.meId, view.players, caller !== null) : null;
   const to = chosen ?? hailed ?? held ?? caller ?? EVERYONE;
   const sure = asking && snap.canConfess;
   const isSecond = useSecondPress(sure);
@@ -105,7 +105,7 @@ export function Speak({ session, snap, vote }: SpeakProps) {
             // 말하고 나면 커서가 여기 남는다. 빈칸에서 누른 스페이스는 다른 곳에서처럼 다음 장면으로 넘긴다
             if (event.key !== ' ' || text || event.nativeEvent.isComposing) return;
             event.preventDefault();
-            goOn(session);
+            if (!event.repeat) goOn(session);
           }}
         />
         {text.length > MAX_LINE - 60 && (

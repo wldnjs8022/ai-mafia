@@ -70,6 +70,10 @@
 .finale-over .finale-note {
   transform: translateX(calc(var(--title) * 0.2));
 }
+/* 비켜선 쪽지가 액자 밖으로 나가지 않게 그만큼 안쪽에서 끝낸다 */
+.finale-over .finale-head {
+  right: calc(var(--rim) + 26px + var(--title) * 0.2);
+}
 .finale-title .pic {
   width: 100%;
   height: auto;
@@ -281,6 +285,12 @@
   align-items: end;
   left: calc(var(--rim) + 168px);
   width: auto;
+}
+/* 좁은 창에서는 덤불 앞까지 당겨 온다. 종이가 홀쭉해지면 키가 자라 위의 명판을 덮는다 */
+@media (max-width: 767px) {
+  .finale-over .finale-desk {
+    left: calc(var(--rim) + 30px);
+  }
 }
 /* 커튼에 꽂아 둔 종이 꼬리표 */
 .finale-more {

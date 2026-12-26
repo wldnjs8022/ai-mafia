@@ -36,8 +36,11 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: 166px;
-  max-height: min(330px, 40 * var(--vh));
+  /* 판의 높이는 이 둘과 그 가운데, 세 가지뿐이다. day/useFit.ts */
+  --low: 166px;
+  --high: min(330px, 40 * var(--vh));
+  min-height: var(--low);
+  max-height: var(--high);
   padding: 30px 42px 10px;
   color: var(--ink);
   cursor: default;
@@ -358,8 +361,8 @@
 
 @media (max-width: 1240px), (max-height: 800px) {
   .line {
-    min-height: 146px;
-    max-height: min(290px, 40 * var(--vh));
+    --low: 146px;
+    --high: min(290px, 40 * var(--vh));
     padding: 26px 32px 7px;
   }
   .line .who {
@@ -396,8 +399,8 @@
   }
   .line {
     --corner: 28px;
-    min-height: 148px;
-    max-height: calc(42 * var(--vh));
+    --low: 148px;
+    --high: calc(42 * var(--vh));
     padding: 24px 18px 4px;
   }
   .line::after {
@@ -434,6 +437,7 @@
   }
   .line .say {
     font-size: 19px;
+    line-height: 1.45;
   }
   .headline {
     font-size: 21px;
@@ -467,6 +471,11 @@
   .foot-next {
     font-size: 16px;
   }
+}
+/* 사람을 고르는 동안에는 판을 가운데 높이로 붙들어 둔다. 누를 때마다 모두가 오르내리면 둘째 누름이 남에게 떨어진다 */
+.day-room:has(.decide) .on-line-up .line {
+  min-height: calc((var(--low) + var(--high)) / 2);
+  max-height: calc((var(--low) + var(--high)) / 2);
 }
 /* 좁은 화면의 변론은 띠만으로 이름판 옆이 찬다. 몸짓이 두어 글자만 남지 않게 접는다 */
 @media (max-width: 599px) {

@@ -289,16 +289,28 @@
   background: #4a3a30;
   border-radius: 3px;
 }
-/* 줄을 서거나 난간에 걸리면 자리가 좁아 이름표 위에 얹는다 */
-:is(.on-line-up, .railed) .role-chip {
+/* 줄을 서거나 난간에 걸리거나 기록을 펼치면 자리가 좁아 이름표 위에 얹는다 */
+:is(.on-line-up, .railed, .with-log) .role-chip {
   position: absolute;
   left: 50%;
   bottom: calc(100% - 1px);
   transform: translateX(-50%);
 }
 /* 역할이 이름표 위에 얹혔으면 쪽지는 그 위에 붙는다 */
-:is(.on-line-up, .railed) .role-chip ~ .call {
+:is(.on-line-up, .railed, .with-log) .role-chip ~ .call {
   bottom: calc(100% + 19px);
+}
+/* 창이 좁아도 그렇게 한다. 이름 옆에 두면 옆 사람 이름의 끝 글자를 덮는다 */
+@media (max-width: 1150px) {
+  .name-tag .role-chip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1px);
+    transform: translateX(-50%);
+  }
+  .name-tag .role-chip ~ .call {
+    bottom: calc(100% + 19px);
+  }
 }
 .role-chip.mafia {
   background: #a01f22;
@@ -309,10 +321,11 @@
 .role-chip.doctor {
   background: #3d6348;
 }
-/* 이름표가 얼굴 높이까지 밀려 올라왔거나 옆 사람과 바투 섰을 때. 쪽지까지 얹으면 얼굴을 덮으므로, 떼어 내고 그 빛깔로 이름표를 물들인다 */
-.name-tag.dyed :is(.role-chip, .call) {
+/* 이름표가 얼굴 높이까지 밀려 올라왔거나 옆 사람과 바투 섰을 때. 쪽지까지 얹으면 얼굴을 덮으므로 떼어 낸다 */
+.name-tag.bare :is(.role-chip, .call) {
   display: none;
 }
+/* 쪽지가 없어도 알아보게 그 빛깔로 물들인다. 쪽지가 남은 이름표도 함께 물들여야 앞사람이 바뀔 때마다 적는 법이 바뀌지 않는다 */
 .name-tag.dyed:has(.fib) {
   background: var(--mustard);
 }
@@ -325,6 +338,10 @@
 }
 .tag-spot:not(.dead) .name-tag.dyed:has(.doctor) {
   background: #3d6348;
+}
+/* 역할의 빛깔이 든 사람의 거짓말은 테로 두른다 */
+.name-tag.dyed:has(.role-chip):has(.fib) {
+  box-shadow: 0 0 0 3px var(--mustard), 0 3px 5px var(--drop);
 }
 /* 죽은 사람의 잿빛 이름표에는 옅게 든다. 그대로 잿빛이면 시민이다 */
 .tag-spot.dead .name-tag.dyed {
@@ -442,6 +459,12 @@
   left: auto;
   right: calc(var(--tall) * -0.26);
   bottom: calc(var(--tall) * 0.9);
+}
+/* 바투 섰으면 저마다 제 머리 가운데에 띄운다. 끝 사람만 당겨 오면 옆 사람 것과 겹친다 */
+.tag-spot:has(.tight) .dots {
+  left: 0;
+  right: auto;
+  translate: -50% 0;
 }
 @keyframes dot {
   0%,
@@ -759,6 +782,10 @@
     font-size: 12px;
     letter-spacing: -0.06em;
   }
+  /* 난간의 오른쪽 끝 사람. 당겨 온 구름이 눈을 덮지 않게 머리카락에 걸친다 */
+  .tall .tag-spot.railed.late .dots {
+    bottom: calc(var(--head) - 24px);
+  }
   /* 막대가 이름 글자의 밑줄처럼 붙지 않게 */
   .name-tag:has(.gauge) {
     padding-bottom: 6px;
@@ -770,12 +797,6 @@
   .on-line-up .tag-spot.near .name-tag {
     bottom: calc(46px - var(--foot));
   }
-  .name-tag .role-chip {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% - 1px);
-    transform: translateX(-50%);
-  }
   /* 이름표가 작아 귀퉁이에 걸면 이름을 덮는다. 이름표 위에 얹는다 */
   .call {
     right: auto;
@@ -785,9 +806,6 @@
     font-size: 12px;
     white-space: nowrap;
     transform: translateX(-50%) rotate(2deg);
-  }
-  .name-tag .role-chip ~ .call {
-    bottom: calc(100% + 19px);
   }
   /* 다 골랐다는 것은 생각하는 구름이 걷힌 것으로 안다. 내 차례라는 말은 입력창 위에 있다 */
   .call.chosen,
@@ -829,6 +847,13 @@
 @media (max-width: 379px) {
   .count {
     font-size: 11px;
+  }
+}
+@media (max-width: 340px) {
+  .name-tag.tight {
+    padding: 0 1px 1px;
+    font-size: 11px;
+    letter-spacing: -0.09em;
   }
 }
 /* 카드가 작아 역할과 수가 한 줄에 안 들어가면 두 줄로 적는다 */

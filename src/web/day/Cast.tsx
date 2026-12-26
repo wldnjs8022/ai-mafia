@@ -53,6 +53,9 @@ const DOTS = 58;
 /** 난간 위가 이보다 낮으면, 밀려 올라온 이름표에 얹은 쪽지가 얼굴을 덮는다 */
 const LOW = 160;
 
+/** 카드가 돌아 앞면이 보이기까지. base.css의 .turning과 sheet.css의 .unveiling */
+const TURN = 720;
+
 export function Cast({ snap, scene, room, blocking, prop, litId, pick, sent, onPress }: CastProps) {
   const { view } = snap;
   const leadId = blocking === 'talk' ? personIn(scene) : null;
@@ -60,7 +63,8 @@ export function Cast({ snap, scene, room, blocking, prop, litId, pick, sent, onP
   const lead = leadSpot(room, doomed);
   const ids = view.players.map((player) => player.id);
   const cards = view.players.some((player) => player.id === view.meId && player.alive);
-  const spots = arrange(room, { ids, leadId, meId: view.meId, cards, blocking, lit: doomed });
+  const troupe = { ids, leadId, meId: view.meId, cards, blocking, lit: doomed };
+  const spots = arrange(room, troupe);
   const lit = litId ? spots.get(litId) : null;
   /** 앞에 나선 사람이 남들을 얼마나 의심하는지. 속마음을 볼 때만 있다 */
   const suspicion = (leadId && view.players.find((one) => one.id === leadId)?.alive && lastInner(view, leadId)?.suspicion) || {};
@@ -70,8 +74,7 @@ export function Cast({ snap, scene, room, blocking, prop, litId, pick, sent, onP
   const front = prop
     ? { x: lead.x, top: room.h * 0.05 + propTall, half: (propTall * SHAPE) / 2 + 12 }
     : { x: lead.x, top: leadId ? lead.y + lead.h * 0.97 : 0, half: lead.h * SHAPE * 0.36 + 22 };
-  // 줄을 설 때는 두 줄이라 이름표끼리 부딪히지 않는다
-  const packed = blocking !== 'line-up' && isPacked(room, spots.values());
+  const packed = isPacked(room, troupe);
   /** 난간에 선 사람들이 이름표에 견줘 작은지 */
   const low = rail !== null && room.h - rail < LOW;
   const lift = blocking === 'line-up' ? lampLift(room, lit ?? null) : 0;
@@ -101,7 +104,8 @@ export function Cast({ snap, scene, room, blocking, prop, litId, pick, sent, onP
       {view.players.map((player) => {
         const spot = spots.get(player.id)!;
         const behind = player.id !== view.meId && player.id !== leadId;
-        const railed = rail !== null && behind ? tagHeight(rail, spot, front) : null;
+        // 무대가 낮으면 앞사람의 머리에 바짝 붙인다. 높이 띄우면 뒷사람의 입을 덮는다
+        const railed = rail !== null && behind ? tagHeight(rail, spot, front, room.small && room.h < 300 ? 12 : 20) : null;
         return (
           <Tag
             key={player.id}
@@ -110,7 +114,8 @@ export function Cast({ snap, scene, room, blocking, prop, litId, pick, sent, onP
             player={player}
             spot={spot}
             railed={railed}
-            dyed={low && railed !== null && railed > rail!}
+            dyed={low && railed !== null}
+            bare={low && railed !== null && railed > rail!}
             tight={packed && behind}
             late={spot.x + spot.h * 0.12 + DOTS > room.w}
             leading={leadId === player.id}
@@ -183,7 +188,9 @@ function Seat({ snap, scene, player, spot, reach, leading, lit, picked, sent, on
     called && 'called',
     leading && said && 'talking',
   ];
-  const art = <Puppet name={personArt(player.id, player.alive ? emotion : 'calm')} />;
+  // 처형된 사람의 카드가 다 돌기 전에, 둘레의 웃고 우는 얼굴이 답을 말하지 않게 한다
+  const after = event?.type === 'died' && event.cause === 'executed' ? TURN : 0;
+  const art = <Puppet name={personArt(player.id, player.alive ? emotion : 'calm')} after={after} />;
   return (
     <button
       type="button"
@@ -244,9 +251,11 @@ interface TagProps {
   spot: Spot;
   /** 이름표를 난간에 붙일 때 그 높이. 난간이 없으면 null */
   railed: number | null;
-  /** 얼굴을 덮지 않게 쪽지를 떼고 이름표를 물들일지 */
+  /** 난간이 낮아 이름표를 역할의 빛깔로 물들일지 */
   dyed: boolean;
-  /** 옆 사람과 바투 섰을 때. 물들이고 이름도 작게 적는다 */
+  /** 이름표가 앞사람에게 밀려 올라와, 얼굴을 덮지 않게 쪽지를 뗄지 */
+  bare: boolean;
+  /** 옆 사람과 바투 섰을 때. 물들이고 쪽지를 떼고 이름도 작게 적는다 */
   tight: boolean;
   /** 오른쪽 끝에 서 있어 말풍선을 머리 위로 당겨야 하는지 */
   late: boolean;
@@ -259,7 +268,7 @@ interface TagProps {
 }
 
 /** 이름표와 그 둘레에 붙는 것. 누르는 것은 뒤의 인형이 받는다 */
-function Tag({ snap, scene, player, spot, railed, dyed, tight, late, leading, gasping, picked, sent, suspicion }: TagProps) {
+function Tag({ snap, scene, player, spot, railed, dyed, bare, tight, late, leading, gasping, picked, sent, suspicion }: TagProps) {
   const me = player.id === snap.view.meId;
   const role = openRole(snap.view.meId, player);
   const tag = tagOf(snap, scene, player, sent);
@@ -297,7 +306,7 @@ function Tag({ snap, scene, player, spot, railed, dyed, tight, late, leading, ga
         </span>
       )}
       {gasping && <span className="gasp deep" />}
-      <span className={`name-tag deep ${picked ? 'picked' : ''} ${dyed || tight ? 'dyed' : ''} ${tight ? 'tight' : ''}`}>
+      <span className={`name-tag deep ${picked ? 'picked' : ''} ${dyed || tight ? 'dyed' : ''} ${bare || tight ? 'bare' : ''} ${tight ? 'tight' : ''}`}>
         {role && <span className={`role-chip ${player.role}`}>{role}</span>}
         <b>{player.name}</b>
         {suspicion !== undefined && player.alive && !leading && (

@@ -6,7 +6,7 @@
   /* 아래에 붙은 단추가 둘째 장보다 앞에 온다 */
   z-index: 1;
   height: calc(100 * var(--vh));
-  min-height: 620px;
+  min-height: 560px;
   /* 단추는 들보에 걸쳐 단다 */
   padding: calc(var(--rim) + 12px) var(--rim) calc(var(--rim) + var(--sill) * 0.42);
   overflow: clip;

@@ -41,19 +41,20 @@ export function preload(names: readonly string[]): void {
   fetchNext();
 }
 
-/** 새 그림을 다 읽은 뒤에야 갈아 끼운다. 그때까지는 앞의 그림이 그대로 있어서 깜빡이지 않는다 */
-export function useSettled(name: string): string {
+/** 새 그림을 다 읽은 뒤에야 갈아 끼운다. 그때까지는 앞의 그림이 그대로 있어서 깜빡이지 않는다. after는 그러고도 더 기다리는 밀리초 */
+export function useSettled(name: string, after = 0): string {
   const [shown, setShown] = useState(name);
   useEffect(() => {
     if (name === shown) return;
     let live = true;
     const swap = () => live && setShown(name);
+    const settle = () => (after ? setTimeout(swap, after) : swap());
     const next = new Image();
     next.src = pictureUrl(name);
-    next.decode().then(swap, swap);
+    next.decode().then(settle, settle);
     return () => {
       live = false;
     };
-  }, [name, shown]);
+  }, [name, shown, after]);
   return pictureUrl(shown);
 }

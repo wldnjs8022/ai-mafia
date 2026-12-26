@@ -9,6 +9,8 @@ export interface Room {
   small: boolean;
   /** 옆으로 넓은 무대인지. 세로로 긴 무대에서는 뒷사람들이 2층 난간에 선다 */
   wide: boolean;
+  /** 소파와 탁자 그림의 폭. 기록을 펼치면 무대는 좁아져도 가구는 기록 밑까지 이어진다. 적지 않으면 무대의 폭 */
+  set?: number;
 }
 
 export interface Spot {
@@ -60,7 +62,8 @@ const GALLERY = 265;
  * 바뀌어서, 그것을 따르면 한마디마다 모두가 난간과 소파를 오간다
  */
 export function isWide(w: number, whole: number, small: boolean, seeAll: boolean): boolean {
-  if (small) return whole - (seeAll ? BELOW.inner : BELOW.plain) < GALLERY;
+  // 전화기보다 넓적한 작은 창에서는 난간이 있어도 무대가 낮다
+  if (small) return whole - (seeAll ? BELOW.inner : BELOW.plain) < Math.max(GALLERY, w / 1.8);
   return w > (whole - BELOW.plain) * 1.25;
 }
 
@@ -79,7 +82,7 @@ export function leadSpot(room: Room, lit = false): Spot {
 const flatness = ({ w, h }: Room): number => Math.min(Math.max((w / h - 2.4) / 0.8, 0), 1);
 
 /** 소파와 탁자 그림을 바닥 아래로 내리는 길이. 납작한 무대에서는 더 내려야 뒷사람들의 얼굴이 가리지 않는다 */
-export const sinkOf = ({ w, h }: Room): number => w * 0.036 + Math.max(0, w * 0.198 - h * 0.47);
+export const sinkOf = ({ w, h, set = w }: Room): number => set * 0.036 + Math.max(0, set * 0.198 - h * 0.47);
 
 /** 세로로 긴 무대에서 뒷사람들이 기대선 2층 난간의 높이. 넓은 무대에는 난간이 없고 소파가 있다 */
 export function railOf(room: Room, crowd: number): number {
@@ -232,17 +235,22 @@ export interface Front {
   half: number;
 }
 
-/** 난간에 거는 이름표의 높이. 앞에 나선 것이 난간을 가리면 그 위로 올라온다 */
-export const tagHeight = (rail: number, spot: Spot, front: Front): number =>
-  Math.abs(spot.x - front.x) < front.half ? Math.max(rail, front.top + 20) : rail;
+/** 난간에 거는 이름표의 높이. 앞에 나선 것이 난간을 가리면 그 위로 lift만큼 띄운다 */
+export const tagHeight = (rail: number, spot: Spot, front: Front, lift = 20): number =>
+  Math.abs(spot.x - front.x) < front.half ? Math.max(rail, front.top + lift) : rail;
 
 /** 이름표 하나의 폭 */
 const TAG = 50;
 
-/** 소파 뒤가 비좁아 이름표끼리 덮는지. 작은 전화기에서는 이름을 더 작게 적어야 한다 */
-export function isPacked(room: Room, spots: Iterable<Spot>): boolean {
-  if (!room.small || !room.wide) return false;
-  const row = [...spots].filter((spot) => spot.z < 5).sort((a, b) => a.x - b.x);
+/**
+ * 소파 뒤가 비좁아 이름표를 작게 적고 더 높이 걸어야 하는지. 큰 이름표는 옆 사람 것과 덮이거나, 걸터앉은 내 카드 뒤로 들어간다.
+ * 지금 무대의 높이로 재면 말이 길고 짧을 때마다 답이 바뀌므로 앞사람이 가장 클 때로 잰다
+ */
+export function isPacked(room: Room, troupe: Troupe): boolean {
+  // 줄을 설 때는 두 줄이라 서로 부딪히지 않는다
+  if (!room.small || !room.wide || troupe.blocking === 'line-up') return false;
+  if (troupe.cards && room.w < 600) return true;
+  const row = [...arrange({ ...room, h: room.w }, troupe).values()].filter((spot) => spot.z < 5).sort((a, b) => a.x - b.x);
   return row.some((spot, at) => at > 0 && spot.x - row[at - 1]!.x < TAG);
 }
 

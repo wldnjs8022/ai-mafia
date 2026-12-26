@@ -40,6 +40,14 @@ describe('글에서 부른 이름', () => {
     }
   });
 
+  it('누가 나에게 물은 참이면, 이름부터 나와도 쉼표로 부르지 않는 한 물은 사람에게 하는 대답이다', () => {
+    const hailed = (text: string) => hailedIn(text, HUMAN_ID, players, true);
+    for (const text of ['만석 씨, 정말 경찰이에요?', '아 백만석 씨, 그 말 진짜예요?']) assert.equal(hailed(text), 'manseok', text);
+    for (const text of ['백만석 씨는 좀 수상하지 않아요?', '만석 씨는 왜 그랬을까요?', '백만석, 서하늘이요.', '만석 씨 세라 씨요']) {
+      assert.equal(hailed(text), null, text);
+    }
+  });
+
   it('하늘에 맹세한다는 말은 서하늘을 부른 것이 아니다', () => {
     for (const text of ['하늘에 맹세코 제가 안 그랬어요', '하늘이 두 쪽 나도 저는 아니에요', '하늘에서 눈이 오네요']) {
       assert.deepEqual(calledAt(text, '서하늘'), [], text);

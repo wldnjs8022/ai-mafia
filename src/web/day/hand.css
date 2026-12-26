@@ -393,7 +393,7 @@ p.hand-told,
   /* 대사판의 오른쪽 어깨에 걸터앉은 작은 카드 */
   .my-cards {
     right: 8px;
-    bottom: calc(100% + var(--panel, 140px) - 16px);
+    bottom: calc(100% + var(--panel, 140px) - 24px);
     width: 84px;
     height: 62px;
     min-height: 62px;

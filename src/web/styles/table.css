@@ -230,8 +230,10 @@
     padding: 1px 9px 2px;
     font-size: 13px;
   }
+  /* 줄이 옆의 표지보다 낮아야, 이 글이 있고 없고에 따라 머리줄의 높이가 바뀌지 않는다 */
   .garland {
     font-size: 13px;
+    line-height: 1.5;
   }
   /* 닫힌 막의 금실 끈 위에서도 도구의 이름이 읽히게. 막이 걷힐 때 자리가 밀리지 않게 폭은 그대로 둔다 */
   .table:has(.curtain) .top-tool:not(.on, [aria-checked='true']) > span {

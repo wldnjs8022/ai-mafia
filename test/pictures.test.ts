@@ -14,6 +14,7 @@ import {
   lampLift,
   reachOf,
   SHAPE,
+  sinkOf,
   tagHeight,
   type Room,
   type Spot,
@@ -112,6 +113,7 @@ test('앞에 나선 사람이 난간을 가리면 이름표는 그 머리 위로
   assert.equal(tagHeight(310, spot, { x: 300, top: 350, half: 90 }), 310);
   assert.equal(tagHeight(310, spot, { x: 150, top: 350, half: 90 }), 370);
   assert.equal(tagHeight(310, spot, { x: 150, top: 200, half: 90 }), 310);
+  assert.equal(tagHeight(310, spot, { x: 150, top: 350, half: 90 }, 12), 362);
 });
 
 test('등불은 비추는 사람의 머리 위까지만 감아올리고, 다 걷지는 않는다', () => {
@@ -122,6 +124,30 @@ test('등불은 비추는 사람의 머리 위까지만 감아올리고, 다 걷
   assert.equal(Math.round(lampLift(wide, spot(500))), 52);
   assert.equal(lampLift(wide, spot(600)), 96);
   assert.equal(lampLift({ w: 362, h: 200, small: true, wide: true }, spot(250)), 20);
+});
+
+test('기록을 펼쳐 무대가 좁아져도 소파가 뒷사람들의 얼굴을 덮지 않는다', () => {
+  // 무대의 폭과 높이, 가구 그림의 폭. 노트북과 태블릿에서 잰 것이다
+  for (const [w, h, set] of [
+    [642, 393, 984],
+    [729, 445, 1124],
+    [811, 370, 1240],
+    [950, 571, 1384],
+    [1332, 685, 1853],
+  ] as const) {
+    const room = { w, h, set, small: false, wide: true };
+    // 등받이의 윗선은 그림 아래에서 폭의 0.198배 높이에 있다
+    const back = set * 0.198 - sinkOf(room);
+    for (const { ids, meId, cards } of [
+      { ids: table, meId: HUMAN_ID, cards: true },
+      { ids: table.slice(1), meId: null, cards: false },
+    ]) {
+      const spots = arrange(room, { ids, meId, cards, leadId: table[1]!, blocking: 'talk' });
+      for (const spot of spots.values()) {
+        if (spot.z < 5) assert.ok(spot.y + spot.h * 0.5 > back, `${w}x${h}`);
+      }
+    }
+  }
 });
 
 test('말이 길고 짧은 것과 상관없이, 창의 크기와 속마음을 보는지만으로 난간과 소파를 고른다', () => {
@@ -136,12 +162,21 @@ test('말이 길고 짧은 것과 상관없이, 창의 크기와 속마음을 �
   // 아주 작은 전화기와 자판이 올라온 전화기
   assert.equal(isWide(353, 489, true, false), true);
   assert.equal(isWide(368, 330, true, false), true);
+  // 노트북에서 반으로 나눈 창과 세워 든 태블릿
+  assert.equal(isWide(746, 659, true, false), true);
+  assert.equal(isWide(746, 953, true, false), false);
 });
 
-test('이름표를 걸 폭이 안 되는 작은 전화기에서만 이름을 작게 적는다', () => {
+test('이름표를 걸 폭이 안 되는 작은 전화기에서만 이름을 작게 적고, 말이 길어져도 그대로 둔다', () => {
   const talk = { ids: table, leadId: table[1]!, meId: HUMAN_ID, cards: true, blocking: 'talk' as const };
-  const packed = (room: Room) => isPacked(room, arrange(room, talk).values());
-  assert.equal(packed({ w: 353, h: 120, small: true, wide: true }), true);
-  assert.equal(packed({ w: 822, h: 250, small: true, wide: true }), false);
-  assert.equal(packed({ w: 1380, h: 560, small: false, wide: true }), false);
+  const watching = { ...talk, ids: table.slice(1), meId: null, cards: false };
+  assert.equal(isPacked({ w: 822, h: 250, small: true, wide: true }, talk), false);
+  assert.equal(isPacked({ w: 1380, h: 560, small: false, wide: true }, talk), false);
+  assert.equal(isPacked({ w: 353, h: 120, small: true, wide: true }, { ...talk, blocking: 'line-up' }), false);
+  for (const h of [90, 120, 250]) {
+    assert.equal(isPacked({ w: 353, h, small: true, wide: true }, talk), true);
+    assert.equal(isPacked({ w: 353, h, small: true, wide: true }, watching), true);
+    // 내 카드가 걸터앉지 않았고 넷만 서면 큰 이름표가 들어간다
+    assert.equal(isPacked({ w: 560, h, small: true, wide: true }, { ...watching, ids: table.slice(1, 6) }), false);
+  }
 });

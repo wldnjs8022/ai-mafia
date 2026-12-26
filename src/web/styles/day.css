@@ -130,11 +130,11 @@
   filter: sepia(0.55) brightness(0.85);
 }
 
-/* 세로로 긴 화면에서는 창과 난로 사이, 트리가 보이는 쪽을 비춘다 */
+/* 세로로 긴 화면에서는 창과 난로 사이, 트리가 보이는 쪽을 비춘다. 가로세로가 비슷한 창에서는 오른쪽이 비지 않게 그림을 키운다 */
 @media (max-aspect-ratio: 11/10) {
   .lounge-set {
     left: 0;
-    height: 74%;
+    height: max(74%, 88 * var(--vw));
     width: auto;
     transform: translateX(-34%);
   }

@@ -164,13 +164,18 @@ export function calledAt(text: string, name: string): number[] {
 /** 그 자리에서 말을 듣는 사람들 */
 type Listeners = readonly { id: PlayerId; name: string; alive: boolean }[];
 
-/** 맨 앞에서 불러 세운 사람. "세라 씨, 만석 씨는 어때요?", "세라 씨 만석 씨 믿어요?", "세라 씨는 왜 만석 씨를 의심해요?" */
-export function hailedIn(text: string, meId: PlayerId, players: Listeners): PlayerId | null {
+/**
+ * 맨 앞에서 불러 세운 사람. "세라 씨, 만석 씨는 어때요?", "세라 씨 만석 씨 믿어요?", "세라 씨는 왜 만석 씨를 의심해요?"
+ * 누가 나에게 물은 참이면(asked) "세라 씨는 좀 수상하지 않아요?"처럼 이름부터 대는 대답이 많다.
+ * 그때는 "세라 씨,"라고 불러야 그 사람에게 하는 말로 친다
+ */
+export function hailedIn(text: string, meId: PlayerId, players: Listeners, asked = false): PlayerId | null {
   const hailed = players.find(({ id, name, alive }) => {
     if (id === meId || !alive) return false;
     const [first] = calledAt(text, name);
     if (first === undefined || first > 3) return false;
     const rest = text.slice(first + given(name).length);
+    if (asked) return /^ ?[씨님],/.test(rest);
     const beside = players.some((other) => calledAt(rest, other.name).some((at) => /^ ?[씨님]? \S?$/.test(rest.slice(0, at))));
     return beside || /^ ?[씨님]?(,|[은는] [^.!?]*\?\s*$)/.test(rest);
   });
