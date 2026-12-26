@@ -960,13 +960,13 @@ describe('답 읽기', () => {
     const players = [
       { id: 'a', name: '강두칠' },
       { id: 'b', name: '지원' },
-      { id: 'c', name: '한지원' },
+      { id: 'c', name: '오지원' },
     ];
     assert.equal(resolveName('강두칠', players), 'a');
     assert.equal(resolveName('두칠 씨', players), 'a');
     assert.equal(resolveName('강두칠 기사님', players), 'a');
     assert.equal(resolveName('지원', players), 'b');
-    assert.equal(resolveName('한지원', players), 'c');
+    assert.equal(resolveName('오지원', players), 'c');
     assert.equal(resolveName('누군가', players), null);
     assert.equal(resolveName(null, players), null);
   });
