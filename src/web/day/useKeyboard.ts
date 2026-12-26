@@ -11,7 +11,8 @@ export function useKeyboard(): CSSProperties | null {
     if (!seen) return;
     const sync = () => {
       const up = seen.scale === 1 && window.innerWidth < 900 && window.innerHeight - seen.height > KEYBOARD;
-      const next = up ? { top: Math.round(seen.offsetTop), height: Math.round(seen.height) } : null;
+      const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
+      const next = up ? { top: Math.round(seen.offsetTop / zoom), height: Math.round(seen.height / zoom) } : null;
       setRoom((now) => (now?.top === next?.top && now?.height === next?.height ? now : next));
     };
     sync();

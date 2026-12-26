@@ -1,0 +1,118 @@
+/* 수첩의 오른쪽 쪽에 꽂힌 쪽지 */
+.book-slips + .book-slips {
+  margin-top: 26px;
+}
+.book-slips > ul {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+/* 나만 아는 것은 글이 짧고 장수가 많다 */
+.book-slips.mine > ul {
+  gap: 13px;
+}
+/* 방에서 잔 밤의 그림이 꼭 맞는 비율 */
+.book-slips.mine .book-slip-pic {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.book-slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 16px 8px 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  isolation: isolate;
+}
+/* 종이만 기울인다. 글은 반듯해야 읽기 좋다 */
+.book-slip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(255, 250, 240, 0.66), rgba(255, 250, 240, 0.66)),
+    url('../art/img/ui/paper.webp') 30% 40% / 380px;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgba(82, 40, 22, 0.16),
+    0 4px 7px rgba(40, 14, 8, 0.4);
+  transform: rotate(0.6deg);
+}
+.book-slip:nth-child(even)::before {
+  transform: rotate(-0.7deg);
+}
+/* 놋쇠 압정 */
+.book-slip::after {
+  content: '';
+  position: absolute;
+  left: 43px;
+  top: -7px;
+  width: 15px;
+  height: 15px;
+  background: radial-gradient(circle at 36% 30%, #fff2c9, #e2ab4b 32%, #8f5a1c 78%);
+  border-radius: 50%;
+  box-shadow: 1px 4px 3px rgba(40, 14, 8, 0.55);
+}
+.book-slip-pic {
+  position: relative;
+  align-self: start;
+  height: 76px;
+}
+.book-slip-pic .photo {
+  height: 100%;
+  --at: 42%;
+}
+.book-slip-pic .photo + .face-img {
+  position: absolute;
+  right: -9px;
+  bottom: -5px;
+  width: 38px;
+  height: 38px;
+  background: #d9a765;
+  border: 2px solid #f9eedd;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px var(--drop);
+}
+.book-slip b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16px;
+  color: #8d1f22;
+}
+.book-none {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ash);
+}
+.book-slips.mine .book-slip {
+  color: #f6efff;
+}
+.book-slips.mine .book-slip::before {
+  background: #57458c url('../art/img/ui/paper.webp') 30% 40% / 380px;
+  background-blend-mode: multiply;
+}
+.book-slips.mine .book-slip b {
+  color: #e8d08f;
+}
+.book-slips.mine .photo + .face-img {
+  border-color: var(--violet);
+}
+.notebook .book-slips.mine h3 {
+  color: var(--violet);
+}
+
+/* 한 쪽씩 넘겨 보는 수첩 */
+@media (max-width: 699px), (max-width: 899px) and (min-height: 501px) {
+  .book-slip {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+    padding-right: 12px;
+  }
+  .book-slip::after {
+    left: 37px;
+  }
+}

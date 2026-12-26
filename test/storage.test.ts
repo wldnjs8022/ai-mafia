@@ -41,12 +41,18 @@ describe('하던 판', () => {
     assert.deepEqual(loadGame(), game);
   });
 
+  it('첫 장면을 다 보기 전에 닫은 판도 이어진다', () => {
+    const game = saved('opening', { seen: 0 });
+    saveGame(game);
+    assert.deepEqual(loadGame(), game);
+  });
+
   it('쓸 수 없는 것은 돌려주지 않는다', () => {
     const { state } = saved();
     const stranger = { ...state, players: state.players.map((one, at) => (at ? one : { ...one, id: '모르는 사람' })) };
     for (const broken of [
       saved('a', { state: { ...state, version: 2 as 1 } }),
-      saved('b', { seen: 0 }),
+      saved('b', { seen: -1 }),
       saved('c', { state: stranger }),
     ]) {
       saveGame(broken);
@@ -154,8 +160,9 @@ describe('방금 끝난 판', () => {
   it('뒷이야기를 듣다 나온 판은 하던 판으로 남는다', async () => {
     const state = advanceTo(newGame({ seed: 'telling' }), 'epilogue', randomChooser('telling'));
     const session = await resume(saved('telling', { state, seen: state.log.length }));
+    assert.equal(session.snapshot().now?.seq, state.log.length, '첫 사람이 이야기하고 있다');
     session.stop();
-    assert.equal(loadGame()?.seen, state.log.length + 1, '첫 사람 이야기까지 들었다');
+    assert.equal(loadGame()?.seen, state.log.length, '이어 들으면 그 이야기부터 다시 나온다');
   });
 
   it('끝나지 않은 판은 결과로 담지 않는다', async () => {
@@ -193,5 +200,11 @@ describe('누가 연기할지', () => {
     assert.deepEqual(engineToResume(code, { connection: 'api', model: 'api-model' }), code);
     assert.deepEqual(engineToResume(code, null), code);
     assert.equal(engineToResume(null, code), null, '대본으로 하던 판은 대본으로 잇는다');
+    assert.deepEqual(
+      engineToResume(code, { connection: 'api', model: 'api-model' }, true),
+      { connection: 'api', model: 'api-model' },
+      '직접 고른 것이면 그것으로 잇는다',
+    );
+    assert.equal(engineToResume(code, null, true), null, '연습 모드를 직접 골랐어도 그렇다');
   });
 });

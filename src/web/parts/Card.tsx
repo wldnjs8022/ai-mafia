@@ -1,31 +1,36 @@
-import type { ReactNode } from 'react';
-
-/** 손으로 그린 SVG 글자를 그대로 넣는다. 우리가 그린 것만 들어오고, 사용자가 쓴 글은 절대 넣지 않는다 */
-export function Art({ svg }: { svg: string }) {
-  return <span className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
-}
+import { CARD_BACK } from '../art/names.ts';
+import { Pic } from './Pic.tsx';
 
 interface CardProps {
-  /** art/의 함수가 돌려준 SVG */
-  svg: string;
-  /** 패 위에 세로로 걸리는 이름 띠 */
-  band?: string;
-  /** 내 패면 띠가 노랗다 */
-  mine?: boolean;
-  big?: boolean;
+  /** art/names.ts가 돌려준 이름 */
+  pic: string;
+  /** 아래쪽 명판에 적는 글 */
+  plate?: string;
   className?: string;
-  /** 그림 위에 얹을 것 */
-  children?: ReactNode;
 }
 
-export function Card({ svg, band, mine = false, big = false, className = '', children }: CardProps) {
+/** 금테를 두른 종이 카드 한 장 */
+export function Card({ pic, plate, className = '' }: CardProps) {
   return (
-    <span className={`card ${big ? 'big' : ''} ${className}`}>
-      <span className="face">
-        <Art svg={svg} />
+    <span className={`card ${className}`}>
+      <span className="card-face">
+        <Pic name={pic} />
       </span>
-      {band && <span className={`band ${mine ? 'mine' : ''}`}>{band}</span>}
-      {children}
+      {plate && <span className="card-plate">{plate}</span>}
+    </span>
+  );
+}
+
+/** 뒷면으로 놓였다가 돌아가며 앞면이 나오는 카드 */
+export function TurningCard({ order = 0, ...card }: CardProps & { order?: number }) {
+  return (
+    <span className="turning" style={{ '--order': order } as React.CSSProperties}>
+      <span className="turning-back">
+        <Card pic={CARD_BACK} />
+      </span>
+      <span className="turning-front">
+        <Card {...card} />
+      </span>
     </span>
   );
 }

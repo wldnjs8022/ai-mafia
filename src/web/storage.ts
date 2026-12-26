@@ -12,7 +12,7 @@ const SPEED_KEY = 'seolyajang.speed.v1';
 
 export interface SavedGame {
   state: GameState;
-  /** 무대에 올린 사건 수 */
+  /** 다 본 사건 수. 이어 하면 그다음 사건부터 무대에 올린다 */
   seen: number;
   seeAll: boolean;
   marks: PlayerId[];
@@ -49,7 +49,7 @@ export function loadGame(): SavedGame | null {
   const usable =
     saved?.state?.version === 1 &&
     !isFinished(saved) &&
-    saved.seen > 0 &&
+    saved.seen >= 0 &&
     saved.state.players.every((player) => player.human || castMember(player.id));
   return usable ? saved : null;
 }
@@ -79,7 +79,7 @@ export function loadSetup(): Partial<Setup> {
   return cast.length >= CAST_SIZES.min && cast.length <= CAST_SIZES.max ? { ...rest, cast } : rest;
 }
 
-export const saveSetup = (setup: Setup): void => write(SETUP_KEY, setup);
+export const saveSetup = (setup: Partial<Setup>): void => write(SETUP_KEY, setup);
 
 export function loadSpeed(): Speed {
   const saved = read(SPEED_KEY);

@@ -1,87 +1,130 @@
-/* 기록. 흰 종이에 지금까지의 일이 차례로 적힌다 */
+/* 기록. 오른쪽에서 밀려 나오는 긴 두루마리에 지금까지의 일이 차례로 적힌다 */
 .script {
-  position: relative;
-  min-height: 0;
-  background: var(--paper);
+  position: absolute;
+  z-index: 12;
+  right: calc(var(--rim) + 4px);
+  top: calc(var(--rim) + 86px);
+  bottom: calc(var(--rim) + 6px);
+  width: calc(var(--log) - 8px);
+  isolation: isolate;
+  --corner: 38px;
+  color: var(--ink);
+  animation: slide-in 0.38s cubic-bezier(0.2, 1, 0.4, 1);
+}
+.script::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/panel.webp') 100 fill / var(--corner) stretch;
+  background: linear-gradient(#edd2bb 0 0) 50% / calc(100% - 32px) calc(100% - 32px) no-repeat;
+  filter: var(--joint) drop-shadow(-4px 6px 10px var(--drop));
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+.script > header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 26px;
+}
+.script > header .plaque {
+  --h: 44px;
+  font-size: 19px;
+}
+.script > header .btn {
+  --h: 44px;
+  padding-inline: 18px;
+  font-size: 15px;
 }
 .script-scroll {
   position: absolute;
-  inset: 0;
+  inset: 32px 12px 16px;
   overflow-y: auto;
-  padding: 18px 32px 0;
+  padding: 6px 14px 0;
   scrollbar-width: thin;
-  scrollbar-color: #b9b2aa transparent;
+  scrollbar-color: #b48a6c transparent;
   overscroll-behavior: contain;
 }
 .script-scroll:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -3px;
 }
 .script-scroll ol {
   position: relative;
 }
 .entry {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 0 16px;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 0 12px;
   max-width: 720px;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
 }
 .entry .bust {
-  width: 52px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   min-height: 0;
   padding: 0;
-  overflow: hidden;
-  border-radius: 4px;
 }
 .entry .bust:hover {
-  box-shadow: 0 0 0 3px var(--yellow);
+  transform: scale(1.08) rotate(-3deg);
 }
 .entry .head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 8px;
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ash);
 }
 .entry .head b {
-  font-size: 16px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 17px;
   color: var(--ink);
 }
 .entry .head .tag {
   font-size: 13px;
 }
 .entry .say {
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
 }
 .entry .aside,
 .entry .lie {
   margin-top: 5px;
-  padding: 3px 12px;
+  padding: 3px 11px 4px;
   font-size: 15px;
   line-height: 1.5;
-}
-.entry .aside + .lie {
-  margin-top: 0;
 }
 .script-empty {
   color: var(--ash);
 }
 /* 무대에 다시 올린 말 */
 .entry.on-stage {
-  box-shadow: -14px 0 0 -8px var(--yellow);
+  background: rgba(229, 173, 63, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 0 0 6px rgba(229, 173, 63, 0.35);
 }
 .entry.note {
   display: block;
   padding-bottom: 12px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .entry.note > b {
-  margin-right: 10px;
-  color: var(--red);
+  margin-right: 9px;
+  color: #8d1f22;
 }
 .entry.note.private > b {
   color: var(--violet);
@@ -89,19 +132,19 @@
 .divider {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   max-width: 720px;
   padding: 6px 0 12px;
 }
 .divider::after {
   content: '';
   flex: 1;
-  height: 2px;
-  background: var(--ink);
+  height: 0;
+  border-top: 2px solid rgba(190, 132, 56, 0.8);
 }
 .divider h2 {
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 800;
   font-size: 18px;
   line-height: 1.3;
 }
@@ -111,80 +154,81 @@
   display: block;
 }
 .entry.vote .head {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--ink);
 }
 .entry.vote .head b.red {
-  color: var(--red);
+  color: #8d1f22;
 }
 .vote-groups {
-  margin-top: 8px;
-  border-top: 1px solid #cfc9c1;
+  margin-top: 6px;
+  border-top: 1px solid rgba(117, 80, 63, 0.4);
 }
 .vote-groups > li {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  gap: 0 16px;
-  padding: 7px 0;
-  border-bottom: 1px solid #cfc9c1;
-  font-size: 16px;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(117, 80, 63, 0.4);
+  font-size: 15px;
   line-height: 1.5;
 }
 .vote-to {
   display: flex;
   align-items: center;
   align-self: start;
-  gap: 10px;
+  gap: 8px;
 }
 .vote-to .face-img {
-  width: 32px;
-  height: 36px;
-  border-radius: 3px;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: 2px;
 }
 .vote-groups ul b {
   font-weight: 500;
 }
 .vote-groups q {
-  margin-left: 8px;
+  margin-left: 7px;
   color: var(--ash);
 }
-
-.script-new {
+.script .script-new {
+  --h: 46px;
   position: absolute;
   left: 50%;
-  bottom: 14px;
-  padding: 0 20px;
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--ink);
-  background: var(--yellow);
-  box-shadow: 3px 4px 0 var(--drop);
+  bottom: 18px;
   transform: translateX(-50%);
 }
 
-@media (max-width: 1150px) {
-  .script-scroll {
-    padding-inline: 20px;
+@media (max-width: 1080px), (max-height: 760px) {
+  .script {
+    top: calc(var(--rim) + 78px);
   }
 }
 @media (max-width: 899px) {
+  .script {
+    z-index: 42;
+    inset: calc(var(--rim) + 22px) var(--rim) calc(var(--rim) + 2px);
+    width: auto;
+    /* 수첩처럼 뒤를 가린다. 위로 삐져나온 명판과 단추가 어수선하다 */
+    box-shadow: 0 0 0 100vmax rgba(12, 5, 4, 0.86);
+    --corner: 30px;
+  }
   .script-scroll {
-    padding: 14px 14px 0;
+    inset: 26px 6px 12px;
+    padding-inline: 10px;
   }
   .entry {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 0 12px;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 0 10px;
     padding-bottom: 14px;
   }
   .entry .bust {
-    width: 44px;
-    height: 49px;
-  }
-  .entry .say {
-    font-size: 16px;
+    width: 46px;
+    height: 46px;
   }
   .vote-groups > li {
-    grid-template-columns: 122px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     gap: 0 10px;
   }
 }

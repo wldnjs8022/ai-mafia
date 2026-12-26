@@ -1,0 +1,153 @@
+/* 산장이 주는 상. 포도주색 천 앞, 조명 아래에 받은 사람이 제 상장을 들고 선다 */
+.awards-storey {
+  background: url('../art/img/ui/cloth.webp') 50% 0 / 560px;
+}
+.awards {
+  --row: var(--n);
+  --gap: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 36px var(--gap);
+  padding-top: 34px;
+}
+.award {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: min(304px, (100% - (var(--row) - 1) * var(--gap)) / var(--row));
+}
+/* 위에서 비추는 조명 */
+.award::before {
+  content: '';
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  top: -80px;
+  bottom: 30px;
+  z-index: -1;
+  background: linear-gradient(rgba(255, 222, 158, 0.42), rgba(255, 206, 128, 0.1) 78%, transparent);
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+}
+.award-winners {
+  display: flex;
+  justify-content: center;
+  height: 232px;
+}
+.award-winners .pic {
+  flex: none;
+  height: 100%;
+  filter: drop-shadow(0 5px 6px rgba(16, 5, 5, 0.6));
+}
+.award-winners.of-2 .pic {
+  margin: 0 -28px;
+}
+.award-winners.of-3 .pic {
+  align-self: flex-end;
+  height: 86%;
+  margin: 0 -38px;
+}
+.award-paper {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  margin-top: -46px;
+  padding: 48px 30px 34px;
+  text-align: center;
+  color: var(--ink);
+}
+.award-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/panel.webp') 100 fill / 34px stretch;
+  background: linear-gradient(#edd2bb 0 0) 50% / calc(100% - 32px) calc(100% - 32px) no-repeat;
+  filter: var(--joint) drop-shadow(0 7px 8px var(--drop));
+}
+/* 상 이름을 적은 금 띠. 양 끝의 제비 꼬리는 두고 가운데만 늘인다 */
+.award-title {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: -25px;
+  padding: 8px 34px 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(15px, 1.4 * var(--vw), 18px);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #3b1f0e;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/ribbon.webp') 0 120 fill / 0 43px stretch;
+  background: linear-gradient(#f3b62f 0 0) 50% 12% / calc(100% - 64px) 76% no-repeat;
+  filter: drop-shadow(0 4px 4px rgba(16, 4, 10, 0.55));
+}
+.award h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.35;
+}
+.award h3.many {
+  font-size: 20px;
+  text-wrap: balance;
+}
+.award-why {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: #5d3a2c;
+}
+/* 끝까지 뒤집지 않은 카드는 사람 뒤에 꽂혀 있다 */
+.award .award-card {
+  position: absolute;
+  right: 2px;
+  top: 34px;
+  z-index: -1;
+  width: 88px;
+  transform: rotate(13deg);
+}
+
+@media (max-width: 1060px) {
+  .awards {
+    --row: min(var(--n), 2);
+  }
+  /* 두 줄로 놓이므로 조명이 윗줄의 상장까지 올라가지 않게 한다 */
+  .award::before {
+    top: -32px;
+  }
+}
+@media (max-width: 699px), (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .awards {
+    gap: 26px;
+    padding-top: 22px;
+  }
+  .award {
+    width: min(100%, 340px);
+  }
+  .award::before {
+    top: -24px;
+  }
+  .award-winners {
+    height: 178px;
+  }
+  .award-paper {
+    margin-top: -34px;
+    padding: 36px 22px 24px;
+  }
+  .award-title {
+    font-size: 17px;
+  }
+  .award h3 {
+    font-size: 25px;
+  }
+  .award .award-card {
+    right: 34px;
+    top: 22px;
+    width: 72px;
+  }
+}

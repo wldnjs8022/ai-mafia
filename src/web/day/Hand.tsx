@@ -1,12 +1,12 @@
-// 아래 검은 언덕, 내 자리. 지금 내가 할 수 있는 일만 놓인다.
+// 무대 아래쪽 나무 틀, 내 자리. 지금 내가 할 수 있는 일만 놓인다.
 
 import type { MouseEvent } from 'react';
-import { secretCard, secretPlace, secretTitle } from '../../content/index.ts';
-import { josa, ROLE_NAMES } from '../../content/words.ts';
+import { ROLE_NAMES } from '../../content/words.ts';
 import { nameIn } from '../../core/narrate.ts';
-import type { PlayerId, Role, ViewPlayer } from '../../core/types.ts';
-import { placeArt, roleArt } from '../art/index.ts';
+import type { PlayerId, ViewPlayer } from '../../core/types.ts';
+import { roleArt, secretArt } from '../art/names.ts';
 import { Card } from '../parts/Card.tsx';
+import { useSecondPress } from '../parts/second.ts';
 import type { Session, Snapshot } from '../session.ts';
 import { Defend } from './Defend.tsx';
 import { noticeFor } from './notice.ts';
@@ -21,33 +21,30 @@ interface HandProps {
   /** 구경할 때 자세히 볼 사람 */
   focusId: PlayerId;
   vote: Vote;
+  /** 내 카드를 크게 펼친다 */
+  onCards: () => void;
 }
 
-/** 빠르게 두 번 누르면 둘째 누름은 첫 누름이 바꿔 놓은 단추에 닿는다. 모르는 새 기권하거나 토론을 접게 하지 않는다 */
-function dropSecondPress(event: MouseEvent): void {
-  if (event.detail < 2 || !(event.target as Element).closest('button')) return;
-  event.preventDefault();
-  event.stopPropagation();
-}
-
-export function Hand({ session, snap, focusId, vote }: HandProps) {
+export function Hand({ session, snap, focusId, vote, onCards }: HandProps) {
   const { view, ask } = snap;
   const me = view.players.find((player) => player.id === view.meId);
-  const defending = ask?.kind === 'defend';
+  const mine = ask !== null && ask.playerId === view.meId;
+  const isSecond = useSecondPress(`${ask?.kind}/${vote.talking}`);
+  /** 빠르게 두 번 누르면 둘째 누름은 첫 누름이 바꿔 놓은 단추에 닿는다. 모르는 새 기권하거나 토론을 접게 하지 않는다 */
+  const dropSecondPress = (event: MouseEvent) => {
+    // 자판으로 누른 것은 detail이 0이다
+    const second = event.detail > 1 || (event.detail === 1 && isSecond(event));
+    if (!second || !(event.target as Element).closest('button')) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
   return (
-    <section
-      className={`mine-area ${defending ? 'last-words' : ''}`}
-      aria-label="내 자리"
-      onClickCapture={dropSecondPress}
-    >
-      <svg className="hill" viewBox="0 0 560 26" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,26 C130,-8 380,-8 560,26Z" fill="currentColor" />
-      </svg>
+    <section className={`mine-area ${mine ? 'my-turn' : ''}`} aria-label="내 자리" onClickCapture={dropSecondPress}>
       <div className="my-room">
         {me?.alive ? (
           <>
-            <MyCards me={me} snap={snap} />
             <Move session={session} snap={snap} vote={vote} me={me} />
+            <MyCards me={me} onOpen={onCards} />
           </>
         ) : (
           <Watch session={session} snap={snap} focusId={focusId} />
@@ -75,37 +72,14 @@ function Move({ session, snap, vote, me }: MoveProps) {
   );
 }
 
-const DUTY: Record<Role, string> = {
-  mafia: '밤마다 한 사람을 없앤다. 낮에는 들키지 않는다.',
-  police: '밤마다 한 사람이 마피아인지 알아낸다.',
-  doctor: '밤마다 한 사람을 지킨다.',
-  citizen: '마피아를 찾아 투표로 내보낸다.',
-};
-
-function MyCards({ me, snap: { view, outings } }: { me: ViewPlayer; snap: Snapshot }) {
+/** 틀에 꽂아 둔 내 카드 두 장. 누르면 크게 펼친다 */
+function MyCards({ me, onOpen }: { me: ViewPlayer; onOpen: () => void }) {
   const { role, secret } = me;
   if (!role || !secret) return null;
-  const place = secretPlace(secret);
-  const partner = view.players.find((player) => player.id !== me.id && role === 'mafia' && player.role === 'mafia');
-  let duty = DUTY[role];
-  if (partner?.alive) duty = `동료는 ${partner.name}. 서로 모르는 척한다.`;
-  else if (partner) duty = `동료 ${josa(partner.name, '은/는')} 죽었다.`;
-  // 어젯밤에 어디 있었느냐는 물음을 받고서야 저도 모른다는 것을 알게 되면 안 된다
-  const went = outings.some((walk) => walk.day === view.day && walk.why === 'secret');
   return (
-    <div className="hand">
-      <Card svg={roleArt(role)} band={ROLE_NAMES[role]} mine />
-      <div className="txt role">
-        <b>{ROLE_NAMES[role]}</b>
-        <small>{duty}</small>
-      </div>
-      <Card svg={placeArt(secretCard(secret.cardId).place)} band="비밀" mine />
-      <p className="txt">
-        {secretTitle(secret, nameIn(view))}
-        <small>
-          {place}, {me.confessed ? '이제 모두가 안다' : went ? '간밤에 다녀왔다' : '간밤엔 안 갔다'}
-        </small>
-      </p>
-    </div>
+    <button type="button" className="my-cards" aria-label={`내 카드 보기, 역할은 ${ROLE_NAMES[role]}`} onClick={onOpen}>
+      <Card pic={roleArt(role)} plate={ROLE_NAMES[role]} />
+      <Card pic={secretArt(secret.cardId)} plate="비밀" />
+    </button>
   );
 }

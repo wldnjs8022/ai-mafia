@@ -1,0 +1,391 @@
+/* 함께 하기. 왼쪽 종이에 내 정체, 가운데에 카드 두 장, 오른쪽 종이에 내 비밀 */
+.deal-mine {
+  /* 카드와 오른쪽 종이가 명판에서 내려온 만큼 */
+  --drop-in: clamp(8px, 13 * var(--vh) - 74px, 48px);
+  /* 카드가 종이의 가장자리에 살짝 걸친다 */
+  --lap: 14px;
+  --left: clamp(250px, 24 * var(--vw), 390px);
+  /* 카드 두 장과 오른쪽 종이가 나눠 쓸 폭 */
+  --rest: calc(100 * var(--vw) - 2 * (var(--rim) + var(--side) - var(--lap)) - var(--left));
+  --card: min(22 * var(--vw), 38 * var(--vh), (var(--rest) - 330px) / 1.97);
+  /* 비밀은 글이 길어서 남는 폭을 다 쓴다 */
+  --right: clamp(330px, var(--rest) - 1.97 * var(--card), 470px);
+  flex: 1;
+  /* 옆으로 긴 화면에서도 카드와 종이가 멀어지지 않게 */
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template:
+    'me cards secret' auto
+    'me others secret' 1fr
+    'me . secret' var(--go) / var(--left) minmax(0, 1fr) var(--right);
+  /* 종이에 적힌 것은 모두 em으로 재서 창을 따라 함께 커진다 */
+  font-size: clamp(14px, min(1.11 * var(--vw), 1.95 * var(--vh)), 17px);
+}
+
+/* ── 금테를 두르고 귀퉁이를 오려 낸 종이 ── */
+.deal-me,
+.deal-title,
+.deal-duty,
+.deal-secret {
+  --notch: 58px;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+}
+/* 금테와 그림자 */
+.deal-me::before,
+.deal-title::before,
+.deal-duty::before,
+.deal-secret::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border: 1px solid transparent;
+  border-image: url('sheet.svg') 72 fill / var(--notch) stretch;
+  filter: drop-shadow(0 9px 10px rgba(12, 4, 3, 0.62)) drop-shadow(0 2px 2px rgba(12, 4, 3, 0.5));
+}
+/* 그 안의 종이 결과 눈 덮인 산(--hills는 종이 폭에 견준 산 그림의 폭). 귀퉁이의 파인 자리만큼 비켜서 깐다 */
+.deal-me::after,
+.deal-title::after,
+.deal-duty::after,
+.deal-secret::after {
+  --hole: #0000 calc(var(--notch) * 0.75), #000 calc(var(--notch) * 0.75 + 1px);
+  position: absolute;
+  inset: calc(var(--notch) * 0.14);
+  z-index: -1;
+  background:
+    url('../art/img/ui/hills.webp') 100% 100% / var(--hills) auto no-repeat,
+    url('../art/img/ui/paper.webp') 50% 0 / 520px;
+  mask:
+    radial-gradient(circle at 0 0, var(--hole)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, var(--hole)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--hole)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--hole)) 100% 100% / 51% 51% no-repeat;
+}
+.deal-me::before,
+.deal-me::after,
+.deal-secret::before,
+.deal-secret::after {
+  content: '';
+}
+
+/* ── 내 정체 ── */
+/* 등불 바로 밑에서 시작한다. 글이 길면 위의 빈칸부터 줄어들어 등불을 덮으며 올라간다 */
+.deal-left {
+  grid-area: me;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--rim) + clamp(10px, 3.6 * var(--vh), 40px));
+}
+.deal-left::before,
+.deal-left::after {
+  content: '';
+  flex: 1 0 0px;
+}
+.deal-left::before {
+  flex-grow: 1000;
+  max-height: calc(33 * var(--vh) - var(--rim) - 34px);
+}
+.deal-me {
+  --hills: 175%;
+  padding: 2.6em 1.6em 37%;
+  text-align: center;
+  transform: rotate(-2.4deg);
+}
+.deal-title {
+  /* 글을 적을 수 있는 폭 */
+  --wide: calc(var(--left) - 50px);
+  font-family: var(--display);
+  font-weight: 800;
+  /* 여섯 글자 '마피아입니다'가 폭에 꼭 차게 */
+  font-size: min(48px, var(--wide) / 6);
+  line-height: 1.2;
+  color: var(--wine);
+}
+.deal-title span {
+  display: inline-block;
+  white-space: nowrap;
+}
+/* 이름이 길면 이름 줄만 작아진다 */
+.deal-title span:first-child {
+  font-size: min(1em, var(--wide) / var(--letters) * 1.06);
+}
+.deal-duty > p:first-child::before,
+.deal-secret > h2::before {
+  content: '';
+  display: block;
+  height: 1.85em;
+  margin: 0.5em 0 0.7em;
+  background: url('star.svg') 50% / contain no-repeat;
+}
+.deal-duty > p {
+  font-size: 1.05em;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.deal-duty > p + p {
+  margin-top: 0.5em;
+}
+.deal-partner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 0 1em;
+  align-items: center;
+  margin: 1.7em -0.3em 0;
+  padding: 0.75em 1em 0.75em 0.9em;
+  text-align: left;
+  color: #f6efff;
+  transform: rotate(1.6deg);
+}
+.deal-partner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/panel-violet.webp') 100 fill / 22px stretch;
+  background: linear-gradient(#493a7a 0 0) 50% / calc(100% - 18px) calc(100% - 18px) no-repeat;
+  filter: var(--joint) drop-shadow(0 4px 5px var(--drop));
+}
+/* 동료의 카드가 쪽지 위아래로 삐져나온다 */
+.deal-partner .card {
+  margin: -1.5em 0 -1.3em;
+  transform: rotate(-6deg);
+}
+.deal-partner .card-face {
+  background: radial-gradient(circle at 50% 44%, #b5302b 0 43%, #7d1f22 43.6%);
+}
+.deal-partner .pic {
+  object-position: 50% 0;
+  transform: scale(1.55);
+  transform-origin: 46% 6%;
+}
+.deal-partner p {
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+.deal-partner b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2em;
+  color: var(--gilt);
+}
+
+/* ── 카드 두 장 ── */
+.deal-cards {
+  grid-area: cards;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin: var(--drop-in) calc(var(--lap) * -1) 0;
+}
+.deal-card {
+  flex: none;
+  width: var(--card);
+  rotate: -4deg;
+  transition: translate 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.deal-card + .deal-card {
+  margin-left: calc(var(--card) * -0.03);
+  rotate: 4deg;
+}
+@media (hover: hover) {
+  .deal-card:hover {
+    translate: 0 -8px;
+  }
+}
+.deal-card .card {
+  box-shadow:
+    0 0 0 1px rgba(74, 34, 18, 0.65),
+    0 3px 4px rgba(12, 4, 3, 0.5),
+    0 14px 20px rgba(12, 4, 3, 0.6);
+}
+/* 귀퉁이를 덮은 포도주색 종이와 별 */
+.deal-card .turn-front .card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url('corners.svg') 220 / calc(20 * var(--cqw)) stretch;
+}
+.deal-card .card-plate {
+  bottom: calc(5 * var(--cqw));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(74 * var(--cqw));
+  height: calc(19 * var(--cqw));
+  padding: 0 calc(7 * var(--cqw)) var(--cqw);
+  font-size: calc(10.5 * var(--cqw));
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - 8 * var(--cqw)) calc(100% - 8 * var(--cqw)) no-repeat;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / calc(7.5 * var(--cqw)) calc(7.8 * var(--cqw)) stretch;
+  border-radius: 0;
+  box-shadow: none;
+  filter: var(--joint-red) drop-shadow(0 3px 4px rgba(12, 4, 3, 0.7));
+}
+.deal-card .card-plate::before,
+.deal-card .card-plate::after {
+  content: '';
+  width: calc(8 * var(--cqw));
+  height: calc(11 * var(--cqw));
+  background: url('sprig.svg') 50% / contain no-repeat;
+}
+.deal-card .card-plate::after {
+  transform: scaleX(-1);
+}
+
+/* ── 내 비밀 ── */
+.deal-secret {
+  --hills: 162%;
+  grid-area: secret;
+  align-self: start;
+  margin-top: var(--drop-in);
+  padding: 1.5em 2em 18%;
+  transform: rotate(1.1deg);
+}
+/* 산장 그림에서 집이 없는 쪽을 뒤집어 쓴다 */
+.deal-secret::after {
+  background-position:
+    0 100%,
+    50% 0;
+  transform: scaleX(-1);
+}
+.deal-secret h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.38em;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--wine);
+}
+.deal-secret > h2::before {
+  height: 1.36em;
+}
+.deal-secret p,
+.deal-partner p {
+  text-wrap: pretty;
+}
+.deal-secret > p {
+  margin-top: 0.6em;
+  line-height: 1.6;
+}
+.deal-secret p b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--wine);
+}
+.deal-place {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 1em;
+  align-items: center;
+  margin-top: 0.9em;
+}
+.deal-place p {
+  font-size: max(13.5px, 0.91em);
+  line-height: 1.55;
+}
+.deal-place figure {
+  margin: 0;
+  padding: 5px 5px 0;
+  background: #fbf0e0;
+  box-shadow: 0 3px 5px rgba(58, 33, 27, 0.5);
+  transform: rotate(-4deg);
+}
+.deal-place .photo {
+  aspect-ratio: 1;
+}
+.deal-place figcaption {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: max(13px, 0.88em);
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* ── 함께 앉은 사람들 ── */
+.deal-others {
+  grid-area: others;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  /* 종이가 기울어서 오른쪽이 더 좁다 */
+  padding: 0 12px 0 2px;
+}
+.deal-others li {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  max-width: 7em;
+}
+/* 저마다 엎어 둔 카드가 한 장씩 있다 */
+.deal-pair {
+  position: relative;
+  width: 3.7em;
+  margin-bottom: -0.7em;
+}
+.deal-pair .card {
+  transform: rotate(-3deg);
+}
+.deal-pair .card:first-child {
+  position: absolute;
+  inset: 0;
+  transform: translate(17%, -4%) rotate(9deg);
+}
+.deal-pair .card:last-child .card-face {
+  background: radial-gradient(circle at 50% 44%, #e2b878 0 43%, #b98a58 43.6%);
+}
+/* 얼굴 그림은 정사각형이다. 높이에 맞추고 양옆은 카드가 자른다 */
+.deal-pair .card:last-child .pic {
+  position: absolute;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
+.deal-others .label {
+  position: relative;
+  padding: 1px 0.65em 3px;
+  font-size: 1em;
+}
+.deal-others small {
+  margin-top: 5px;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* 뒤집히기 전에는 글이 적힌 종이도 카드 밑에 숨어 있다. 카드의 앞면이 보인 다음에 나오고, 덮으면 바로 사라진다 */
+.deal-me,
+.deal-secret {
+  transition:
+    transform 0.7s 0.4s cubic-bezier(0.2, 1.05, 0.4, 1),
+    opacity 0.3s 0.4s;
+}
+.deal-me.wait,
+.deal-secret.wait {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(40%) rotate(6deg);
+  transition: none;
+}
+.deal-secret.wait {
+  transform: translateX(-40%) rotate(-6deg);
+}
+/* 숨은 제목은 초점을 받지 못한다 */
+.deal-me.wait h1 {
+  visibility: visible;
+}

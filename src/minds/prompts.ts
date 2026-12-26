@@ -203,6 +203,17 @@ function others(view: GameView, me: ViewPlayer, nameOf: NameOf): string {
 
 const CLAIM_WORDS: Record<ClaimedRole, string> = { police: '경찰이라고', doctor: '의사라고' };
 
+/** Map.groupBy와 같다. 사파리는 그것을 17.4부터 안다 */
+function groupBy<One, Key>(list: readonly One[], keyOf: (one: One) => Key): Map<Key, One[]> {
+  const groups = new Map<Key, One[]>();
+  for (const one of list) {
+    const group = groups.get(keyOf(one));
+    if (group) group.push(one);
+    else groups.set(keyOf(one), [one]);
+  }
+  return groups;
+}
+
 /** 스스로 경찰이나 의사라고 나선 사람. 기록이 길어지면 누가 언제 밝혔는지 잊거나 거꾸로 안다 */
 function claimsSection(view: GameView, me: ViewPlayer): string {
   const claims = claimsIn(view.log).map(({ playerId, day, role }) => {
@@ -215,7 +226,7 @@ function claimsSection(view: GameView, me: ViewPlayer): string {
     return `- ${by.id === me.id ? '너' : by.name}: ${day}일째에 ${CLAIM_WORDS[role]} 스스로 밝혔다.${proof}`;
   });
   // 거짓말로 드러난 사람을 빼고 하나만 남으면 더 알려 줄 것이 없다
-  const clashes = [...Map.groupBy(claims, (claim) => claim.role)]
+  const clashes = [...groupBy(claims, (claim) => claim.role)]
     .filter(([role, same]) => same.filter(({ by }) => by.alive || by.role === role).length > 1)
     .map(([role, same]) => `${CLAIM_WORDS[role]} 밝힌 ${same.length}명 가운데 적어도 ${same.length - 1}명은 거짓말을 했다.`);
   return `\n스스로 정체를 밝힌 사람. 말뿐이라 증거는 아니다:\n${[...lines, ...clashes].join('\n')}`;
@@ -605,7 +616,7 @@ function revealedNight(view: GameView, night: number, nameOf: NameOf): string {
   const dusk = view.log.filter((event) => event.day === night);
   const dawn = view.log.filter((event) => event.day === night + 1);
   const moves = dusk.filter((event) => event.type === 'moved');
-  const walks = Map.groupBy(dawn.filter((event) => event.type === 'walked'), (walk) => walk.playerId);
+  const walks = groupBy(dawn.filter((event) => event.type === 'walked'), (walk) => walk.playerId);
   const victimId = dawn.find((event) => event.type === 'morning')?.victimId;
 
   const walked = [...walks.values()].map((trips) => {

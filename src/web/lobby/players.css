@@ -1,0 +1,219 @@
+/* ── 배역을 맡길 곳. 등불 아래 붙여 둔 종이 ── */
+.hall-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  margin-top: -28px;
+  /* 고를 것이 적어 종이가 낮게 걸리면 등의 줄도 그만큼 길어진다 */
+  background: linear-gradient(90deg, #1b1919, #363132 40%, #1b1919) 50% 0 / 9px 50% no-repeat;
+}
+/* 들보에서 내려온 등 */
+.hall-side::before {
+  content: '';
+  height: 150px;
+  margin-bottom: 6px;
+  background: url('../art/img/ui/lamp.webp') 50% 100% / 176px auto no-repeat;
+}
+.players {
+  --corner: 40px;
+  padding: 0 26px calc(16px + 14 * var(--air));
+  color: var(--ink);
+}
+.players > .plaque {
+  --h: calc(52px + 8 * var(--air));
+  display: flex;
+  width: fit-content;
+  margin: 0 auto;
+  transform: translateY(-20px);
+}
+.players-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -14px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.player-list {
+  display: grid;
+  gap: calc(7px + 4 * var(--air));
+  margin-top: 6px;
+}
+.player {
+  position: relative;
+  padding: calc(6px + 5 * var(--air)) 14px calc(6px + 6 * var(--air)) 16px;
+  font-size: calc(14px + var(--air));
+  line-height: 1.45;
+  background: #fbf0df;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.75),
+    0 0 0 1.5px rgba(82, 40, 22, 0.55),
+    0 3px 5px rgba(58, 33, 27, 0.35);
+}
+.player.on {
+  background: #fff8ea;
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 0 0 2px var(--wine),
+    0 4px 7px rgba(58, 33, 27, 0.5);
+}
+.player:hover {
+  background: #fff8ea;
+}
+/* 아직 고를 수 없는 곳은 종이에 점선으로만 그려져 있다 */
+.player.off {
+  background: none;
+  border: 1.5px dashed rgba(117, 80, 63, 0.6);
+  box-shadow: none;
+}
+.player label {
+  display: grid;
+  align-content: center;
+  min-height: 54px;
+  padding-right: 64px;
+  cursor: pointer;
+}
+/* 고른 곳에는 밀랍 도장을 찍는다 */
+.player label::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 12px;
+  width: 56px;
+  height: 56px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%238b6552' stroke-width='2' stroke-dasharray='5 4.5' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") 50% / contain no-repeat;
+}
+.player:not(.on) label:hover::after {
+  filter: brightness(0.6) saturate(1.8);
+}
+.player.on label::after {
+  background-image: var(--seal);
+  filter: drop-shadow(0 3px 2px rgba(58, 20, 14, 0.5));
+  animation: seal-press 0.28s cubic-bezier(0.5, 0, 0.3, 1);
+}
+@keyframes seal-press {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-24deg);
+  }
+}
+.player p,
+.player label span {
+  text-wrap: balance;
+}
+.player:has(input:focus-visible) {
+  outline: 3px solid var(--wine);
+  outline-offset: 4px;
+}
+.player-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.player-name .tag {
+  vertical-align: 2px;
+}
+.player select {
+  width: 100%;
+  min-height: 46px;
+  margin-top: calc(5px + 3 * var(--air));
+  padding: 6px 34px 6px 12px;
+  /* 값까지 적힌 긴 이름은 줄을 바꿔 다 보인다 */
+  white-space: normal;
+  text-wrap: balance;
+  appearance: none;
+  background: #f6e6d3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M0 0h14L7 9z' fill='%23601d20'/%3E%3C/svg%3E") calc(100% - 13px) 50% / 12px auto no-repeat;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 4px rgba(58, 33, 27, 0.45);
+  cursor: pointer;
+}
+.player select:focus-visible,
+.player-command:focus-visible {
+  outline-color: var(--wine);
+}
+/* 터미널에 옮겨 적을 명령. '복사하기'는 첫 줄 끝에 놓고, 긴 명령은 그 아래를 끝까지 쓴다 */
+.player-command {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: calc(5px + 3 * var(--air));
+  padding: 7px 13px;
+  text-align: left;
+  color: #ffe9c9;
+  background: #351710;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 5px #000;
+}
+.player-command code {
+  font: 500 14px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+/* 이름 가운데의 붙임표에서 줄이 끊기지 않게 낱말마다 묶는다 */
+.player-command code span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.player-command-copy {
+  float: right;
+  margin-left: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--gilt);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hall-go {
+  margin-top: calc(10px + 10 * var(--air));
+  text-align: center;
+}
+.hall-go .btn.enter {
+  --h: calc(66px + 14 * var(--air));
+  gap: 0.75em;
+  width: 100%;
+  font-size: clamp(25px, 2.1 * var(--vw), 31px);
+}
+.hall-go p {
+  margin-top: calc(4px + 4 * var(--air));
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* 넓은 창에서는 남는 높이만큼만 등을 내린다. 고를 것이 많아 종이가 길어져도 단추는 창 안에 남는다 */
+@media (min-width: 1260px) and (min-aspect-ratio: 1/1) {
+  .hall-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-top: calc(-14px - 6 * var(--air));
+  }
+  .hall-side::before {
+    flex: 1 1 0;
+    /* 종이 위로 20px 솟은 팻말이 액자에 가리지 않을 만큼 */
+    min-height: calc(21px - 6 * var(--air));
+    max-height: 150px;
+    margin-bottom: calc(6 * var(--air));
+    /* 자리가 거의 없어 등이 한 줄만 보일 때는 감춘다 */
+    mask-image: linear-gradient(transparent calc(56px - 200%), #000 0);
+  }
+  /* 종이가 창보다 조금 길면 단추가 그 끝으로 올라선다. 더 올라가면 굴리는 동안 고를 칸을 덮는다 */
+  .hall-go {
+    margin-top: calc(-30px + 10 * var(--air));
+    pointer-events: none;
+  }
+  .hall-go::before {
+    content: '';
+    display: block;
+    height: 40px;
+  }
+  .hall-go > div {
+    position: sticky;
+    bottom: calc(var(--rim) + 14px);
+    pointer-events: auto;
+  }
+}

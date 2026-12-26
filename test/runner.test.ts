@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { applyAnswers } from '../src/core/game.ts';
 import { GameRunner, type RunnerPorts } from '../src/core/runner.ts';
 import { HUMAN_ID, type Answer, type GameEvent, type GameState, type Request } from '../src/core/types.ts';
 import { LlmError } from '../src/llm/llm.ts';
@@ -108,6 +109,20 @@ describe('진행', () => {
     runner.stop();
   });
 
+  it('사람 혼자 답하는 차례에는 멈춰 두었어도 그 답을 바로 따른다', async () => {
+    const start = newGame({ humanName: '지원' });
+    const { playerId } = start.talk.cue!;
+    const asked = applyAnswers(start, [{ kind: 'speak', playerId, utterance: say('지원 님?', { toId: HUMAN_ID }) }]);
+    const { runner } = setUp(asked, { whenFree: () => new Promise(() => {}) });
+    void runner.run();
+    await tick();
+    assert.deepEqual(
+      eventsOf(runner.state, 'said').map((event) => event.playerId),
+      [playerId, HUMAN_ID],
+    );
+    runner.stop();
+  });
+
   it('끼어들면 생각하던 AI를 멈추고 사람 말을 먼저 넣는다', async () => {
     const { mind, calls } = heldMind();
     const { runner } = setUp(newGame({ humanName: '지원' }), { mindOf: () => mind });
@@ -159,6 +174,38 @@ describe('진행', () => {
       ['speak', 'speak'],
     );
     runner.stop();
+  });
+
+  it('밀린 지시를 알려 주고, 투표로 넘어가기를 무르면 버린 답을 다시 받아 토론을 잇는다', async () => {
+    const { mind, calls } = heldMind();
+    const curtain = Promise.withResolvers<void>();
+    const { runner } = setUp(newGame({ humanName: '지원' }), { mindOf: () => mind, present: () => curtain.promise });
+    void runner.run();
+    await tick();
+    const words = say('잠깐만요');
+    runner.skipToVote();
+    runner.interject(HUMAN_ID, words);
+    assert.deepEqual(runner.waiting, { says: [words], vote: true });
+    runner.keepTalking();
+    assert.deepEqual(runner.waiting, { says: [words], vote: false });
+    curtain.resolve();
+    await tick();
+    assert.deepEqual(runner.waiting, { says: [], vote: false });
+    assert.equal(eventsOf(runner.state, 'said')[0]?.text, '잠깐만요');
+    runner.stop();
+
+    const alone = setUp(newGame(), { mindOf: () => mind, present: () => tick() });
+    void alone.runner.run();
+    alone.runner.skipToVote();
+    alone.runner.keepTalking();
+    calls.length = 0;
+    await tick();
+    await tick();
+    assert.equal(alone.runner.state.phase, 'discussion');
+    calls.at(-1)!.release();
+    await tick();
+    assert.equal(eventsOf(alone.runner.state, 'said').length, 1);
+    alone.runner.stop();
   });
 
   it('투표로 넘기면 남은 토론을 접는다', async () => {

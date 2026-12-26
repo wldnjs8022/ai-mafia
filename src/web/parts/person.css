@@ -1,0 +1,276 @@
+/* 수첩의 왼쪽 쪽에 붙은 한 사람 */
+.book-person {
+  display: grid;
+  grid-template: 'photo head mark' auto 'photo more mark' 1fr / 78px minmax(0, 1fr) auto;
+  gap: 0 18px;
+  padding: 16px 0 4px;
+}
+.book-person + .book-person {
+  border-top: 2px dashed rgba(117, 80, 63, 0.38);
+}
+.book-photo {
+  position: relative;
+  grid-area: photo;
+  align-self: start;
+  width: 78px;
+  padding: 5px 5px 11px;
+  background: #fbf1e2;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgba(82, 40, 22, 0.28),
+    0 4px 7px var(--drop);
+  transform: rotate(-2.2deg);
+}
+.book-person:nth-child(even) .book-photo {
+  transform: rotate(1.8deg);
+}
+.book-photo .face-img {
+  height: 68px;
+  background: radial-gradient(circle at 50% 30%, #d9a765, #9c5a34);
+}
+/* 사진을 붙인 누런 테이프 */
+.book-photo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 38px;
+  height: 15px;
+  background: rgba(229, 173, 63, 0.72);
+  box-shadow: 0 1px 2px rgba(58, 33, 27, 0.35);
+  transform: translateX(-50%) rotate(-3deg);
+}
+.book-stamp {
+  position: absolute;
+  right: -13px;
+  bottom: -11px;
+  width: 50px;
+  filter: drop-shadow(0 3px 3px var(--drop));
+  transform: rotate(-14deg);
+  animation: stamp 0.34s cubic-bezier(0.5, 0, 0.3, 1.3);
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(18deg) scale(2.6);
+  }
+}
+.book-head {
+  grid-area: head;
+}
+.book-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.book-name b {
+  font-weight: 800;
+  font-size: 20px;
+}
+.book-name span {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 14px;
+}
+.book-me {
+  padding: 0 9px;
+  line-height: 1.6;
+  color: #2f1a10;
+  background: var(--mustard);
+  border-radius: 3px;
+}
+.book-fate {
+  color: #54443c;
+}
+.book-claims li {
+  width: fit-content;
+  margin: 3px 0 2px;
+  padding: 1px 10px 2px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #2f1a10;
+  background: var(--mustard);
+  border-radius: 3px;
+}
+.book-more {
+  grid-area: more;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.book-votes li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 1px 0;
+}
+.book-votes b {
+  font-weight: 700;
+  color: #8d1f22;
+}
+.book-votes.none {
+  color: var(--ash);
+}
+.book-secret {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+.book-secret .pic {
+  width: 34px;
+  height: 45px;
+  background: var(--wood);
+  border: 2px solid #f8e8d2;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(74, 34, 18, 0.65),
+    0 2px 3px var(--drop);
+}
+
+/* 밀랍 도장. 누르기 전에는 도장 자리에 옅게 비쳐 있다 */
+.book-mark {
+  grid-area: mark;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-width: 68px;
+  margin: -3px -8px 0 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ash);
+  transition: transform 0.12s;
+}
+.book-seal {
+  position: relative;
+  width: 42px;
+}
+.book-seal::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px dashed rgba(141, 31, 34, 0.5);
+  border-radius: 50%;
+}
+.book-seal .pic {
+  aspect-ratio: 1;
+  object-fit: contain;
+  opacity: 0.32;
+  transition: opacity 0.15s;
+}
+.book-mark:hover .pic {
+  opacity: 0.7;
+}
+.book-mark:active {
+  transform: translateY(2px) scale(0.95);
+}
+.book-mark[aria-pressed='true'] {
+  color: #8d1f22;
+}
+.book-mark[aria-pressed='true'] .book-seal::before {
+  content: none;
+}
+.book-mark[aria-pressed='true'] .pic {
+  opacity: 1;
+}
+
+.book-said summary {
+  width: fit-content;
+  padding: 11px 8px 11px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.book-said summary::marker {
+  color: var(--wine);
+}
+.book-said h4 {
+  margin-top: 8px;
+  font-weight: 700;
+  color: #8d1f22;
+}
+.book-said p {
+  margin-top: 5px;
+}
+.book-said p span {
+  margin-right: 8px;
+  color: var(--ash);
+}
+
+.book-person.gone .book-photo {
+  background: #2a2321;
+}
+.book-person.gone .face-img {
+  filter: grayscale(1) contrast(0.85);
+}
+.book-person.gone .book-photo::before {
+  background: #1b1615;
+}
+.book-person.gone .book-name b {
+  color: #75604f;
+}
+
+/* 한 쪽씩 넘겨 보는 수첩 */
+@media (max-width: 699px), (max-width: 899px) and (min-height: 501px) {
+  /* 던진 표는 사진 곁에, 긴 글은 사진 아래에 넓게 */
+  .book-person {
+    grid-template: 'photo name mark' auto 'photo claims claims' auto 'photo votes votes' 1fr / 66px minmax(0, 1fr) auto;
+    column-gap: 15px;
+    padding: 15px 0 3px;
+  }
+  .book-head {
+    display: contents;
+  }
+  .book-name {
+    grid-area: name;
+    align-self: start;
+  }
+  .book-claims {
+    grid-area: claims;
+    margin-bottom: 3px;
+  }
+  /* 이름과 한 줄에 선다. 아래로 길면 표가 그만큼 밀려난다 */
+  .book-mark {
+    grid-auto-flow: column;
+    align-items: center;
+    align-self: start;
+    gap: 8px;
+    height: 44px;
+    margin: -7px -4px -5px 0;
+  }
+  .book-seal {
+    width: 34px;
+  }
+  .book-more {
+    display: contents;
+  }
+  .book-more > * {
+    grid-column: 1 / -1;
+  }
+  .book-more > .book-votes {
+    grid-area: votes;
+  }
+  .book-votes li {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+  .book-secret {
+    margin-top: 10px;
+  }
+  .book-photo {
+    width: 66px;
+    padding: 4px 4px 8px;
+  }
+  .book-photo .face-img {
+    height: 58px;
+  }
+  .book-stamp {
+    width: 44px;
+  }
+}

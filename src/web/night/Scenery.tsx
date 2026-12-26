@@ -1,77 +1,51 @@
-// 붉은 하늘, 달, 검은 언덕. 밤의 모든 장면이 이 틀 안에서 벌어진다.
+// 눈 내리는 산장의 바깥벽. 밤의 모든 장면이 이 벽 앞에서 벌어지고, 할 말과 할 일은 아래 종이판에 적힌다.
 
-import type { ReactNode } from 'react';
-import { ridgeArt, snowArt } from '../art/index.ts';
-import { Art } from '../parts/Card.tsx';
-
-const SNOW = snowArt();
-const RIDGE = ridgeArt();
+import type { MouseEvent, ReactNode } from 'react';
+import type { PlayerId } from '../../core/types.ts';
+import { useKeyboard } from '../day/useKeyboard.ts';
+import { watchDepth } from '../parts/depth.ts';
+import { Snowfall } from '../parts/Snowfall.tsx';
+import { People, type Room } from './People.tsx';
 
 interface SceneryProps {
-  /** 달 안에 보이는 것 */
-  moon?: ReactNode;
-  /** 언덕 위에 서는 것 */
+  rooms: Room[];
+  /** 창들을 무엇이라고 읽어 줄지 */
+  label: string;
+  onPick?: (id: PlayerId) => void;
+  /** 아래 종이판 */
   children: ReactNode;
-  /** 달을 누르면 다음 장면으로. 내가 고를 차례면 비운다 */
+  /** 아무 데나 누르면 다음 장면으로. 내가 고를 차례면 비운다 */
   onNext?: () => void;
   paused: boolean;
   className?: string;
 }
 
-export function Scenery({ moon, children, onNext, paused, className = '' }: SceneryProps) {
+export function Scenery({ rooms, label, onPick, children, onNext, paused, className = '' }: SceneryProps) {
+  const lifted = useKeyboard();
+  const onPress = (event: MouseEvent) => {
+    if ((event.target as Element).closest('button, input')) return;
+    // 글을 긁어 두려고 끈 것이면 넘기지 않는다
+    if (getSelection()?.toString()) return;
+    onNext?.();
+  };
   return (
-    <main className={`night-main ${className} ${paused ? 'still' : ''}`}>
-      <div className="night-snow">
-        <Art svg={SNOW} />
-      </div>
-      <section className={`night-sky ${onNext ? 'next' : ''}`} onClick={onNext}>
-        {/* 누르면 바깥의 onClick까지 올라간다. 키보드는 스페이스로 넘긴다 */}
-        {onNext ? (
-          <button type="button" className="night-moon" tabIndex={-1} aria-label="다음으로 넘어가기" />
-        ) : (
-          <div className="night-moon" />
+    <main
+      ref={watchDepth}
+      className={`night-main ${className} ${paused ? 'still' : ''} ${lifted ? 'with-keyboard' : ''}`}
+      style={lifted ?? undefined}
+      onClick={onPress}
+    >
+      <div className="night-wall deep">
+        <div className="night-house" />
+        <Snowfall className="night-snow" flakes={54} />
+        <div className="night-shade" />
+        {/* 키보드는 스페이스로 넘긴다 */}
+        {onNext && (
+          <button type="button" className="night-next" tabIndex={-1} aria-label="다음으로 넘어가기" onClick={onNext} />
         )}
-        {moon}
-      </section>
-      <section className="night-hill">
-        <div className="night-ridge">
-          <Art svg={RIDGE} />
-        </div>
-        {children}
-      </section>
+        <People rooms={rooms} label={label} onPick={onPick} />
+      </div>
+      {children}
     </main>
-  );
-}
-
-interface MoonTalkProps {
-  card: ReactNode;
-  who: string;
-  note?: string;
-  text: ReactNode;
-  aside?: string | undefined;
-  /** 글이 바뀔 때 화면을 읽어 주는 프로그램에 알릴지. 구경하는 밤에는 nightCall이 대신 알린다 */
-  live?: boolean;
-}
-
-/** 달 안의 카드 한 장과 글. 긴 말에 속마음까지 붙으면 글자를 줄이고 폭을 넓힌다 */
-export function MoonTalk({ card, who, note, text, aside, live = true }: MoonTalkProps) {
-  const length = (typeof text === 'string' ? text.length : 40) + (aside?.length ?? 0);
-  return (
-    <div className={`night-talk ${length > 170 ? 'longest' : length > 90 ? 'long' : ''}`}>
-      {card}
-      <div className="night-words" aria-live={live ? 'polite' : 'off'}>
-        <p className="night-who">
-          <b>{who}</b>
-          {note}
-        </p>
-        <div className="night-say">{text}</div>
-        {aside && (
-          <p className="aside">
-            <b>속마음</b>
-            {aside}
-          </p>
-        )}
-      </div>
-    </div>
   );
 }

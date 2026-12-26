@@ -1,0 +1,101 @@
+/* 뒷이야기를 싣는 종이. 낮의 대사판(day/sheet.css의 .line)에 결과 화면의 자리와 글자 크기만 더한다 */
+.fireside .fireside-paper {
+  min-height: 160px;
+  max-height: var(--most);
+  pointer-events: auto;
+}
+/* 종이가 자랄 자리를 이름판(24px)까지 비워 둔다. day/useFit.ts가 이 칸의 키를 보고 종이를 얼마나 키울지 정한다 */
+.fireside {
+  --most: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(var(--most) + 24px);
+  pointer-events: none;
+}
+/* 이름판이 이 칸 안에 들어 있어서, 칸을 움직이면 이름판의 자리까지 어긋난다. 글만 비치게 한다 */
+.fireside .words {
+  animation: none;
+}
+.fireside :is(.say, .aside) {
+  animation: appear 0.3s;
+}
+.fireside .foot {
+  gap: 18px;
+}
+/* 글이 길면 한 단계씩 줄인다. 단계는 day/useFit.ts가 정한다 */
+.fireside[data-fit='1'] .fireside-paper .say {
+  font-size: 22px;
+}
+.fireside[data-fit='2'] .fireside-paper .say {
+  font-size: 19px;
+  line-height: 1.45;
+}
+.fireside[data-fit='3'] .fireside-paper .say {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.fireside[data-more] .foot {
+  border-top: 1px dashed currentColor;
+}
+.fireside-count {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fireside-skip {
+  margin: -6px 0;
+  padding: 0 4px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.fireside .waiting {
+  margin-left: auto;
+}
+.fireside.leaving .line {
+  animation: fireside-leave 0.65s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+@keyframes fireside-leave {
+  to {
+    transform: translateY(130%) rotate(-3deg);
+  }
+}
+
+@media (max-width: 899px) {
+  .fireside {
+    --most: 220px;
+  }
+  .fireside .fireside-paper {
+    min-height: 148px;
+  }
+  .fireside .foot {
+    gap: 8px;
+  }
+  .fireside .foot-next {
+    padding: 0 28px 1px 8px;
+  }
+  .fireside[data-fit='1'] .fireside-paper .say {
+    font-size: 17px;
+  }
+  .fireside[data-fit='2'] .fireside-paper .say {
+    font-size: 16px;
+  }
+  .fireside[data-fit='3'] .fireside-paper .say {
+    font-size: 15px;
+  }
+}
+/* 태블릿 */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .fireside {
+    --most: 236px;
+  }
+}
+/* 가로로 든 전화기 */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .fireside {
+    --most: 170px;
+  }
+  .fireside .fireside-paper {
+    min-height: 118px;
+  }
+}

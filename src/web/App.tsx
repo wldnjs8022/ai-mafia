@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { boardArt, dealArt } from './art/names.ts';
+import { preload } from './art/pictures.ts';
 import { createGame } from '../core/game.ts';
 import { viewFor } from '../core/view.ts';
 import { HUMAN_ID } from '../core/types.ts';
@@ -11,13 +13,13 @@ import { Deal } from './screens/Deal.tsx';
 import { Lobby } from './screens/Lobby.tsx';
 import { Table } from './screens/Table.tsx';
 import { Session } from './session.ts';
-import { configFrom, type Setup } from './setup.ts';
+import { configFrom, type Engine, type Setup } from './setup.ts';
 import { loadGame, loadSetup, loadSpeed, saveGame, saveSetup, watchGame, type SavedGame } from './storage.ts';
 
 type Place =
   /** ended는 방금 나온 끝난 판. 창이 열려 있는 동안만 들고 있다가 다른 판을 시작하면 잊는다 */
   | { at: 'lobby'; ended: SavedGame | null }
-  /** 패를 받아 보는 중. 아직 판은 굴러가지 않는다 */
+  /** 카드를 받아 보는 중. 아직 판은 굴러가지 않는다 */
   | { at: 'deal'; session: Session }
   | { at: 'table'; session: Session };
 
@@ -26,7 +28,7 @@ const standIn = createScriptMind();
 /** 하던 판이 쓰던 연결을 찾지 못했을 때. 말없이 대본으로 바꾸지 않고 어떻게 할지 묻게 된다 */
 const lost: Llm = {
   ask: async () => {
-    throw new LlmError('unreachable', '이 판을 연기하던 AI를 찾지 못했어요. 로비로 나가면 연결을 다시 확인할 수 있어요.');
+    throw new LlmError('unreachable', '이 판을 연기하던 AI를 찾지 못했어요. 처음 화면으로 나가면 연결을 다시 확인할 수 있어요.');
   },
 };
 
@@ -66,6 +68,21 @@ export function App() {
     window.scrollTo(0, 0);
   }, [place.at]);
 
+  // 다음 화면에 쓸 그림을 지금 화면을 보는 동안 받아 둔다
+  useEffect(() => {
+    const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    if (place.at === 'lobby') {
+      // 추리하며 구경하는 판은 카드를 받지 않고 곧장 첫 소식으로 간다
+      const names = ['ui/drape', 'bg/lounge', 'bg/front', 'event/opening', ...dealArt(tall)];
+      // 처음 화면의 그림이 먼저 줄을 서게 한 박자 늦게 청한다
+      const id = setTimeout(() => preload(names), 300);
+      return () => clearTimeout(id);
+    }
+    const { players, log } = place.session.state;
+    const traces = log.flatMap((event) => (event.type === 'trace' ? [event.place] : []));
+    preload(boardArt(players.map((player) => player.id), traces, tall));
+  }, [place]);
+
   const sitDown = (session: Session) => {
     setPlace({ at: 'table', session });
     // 판을 굴리다 난 탈도 화면을 그리다 난 것처럼 Mishap이 받게 한다. 그러지 않으면 말없이 멈춰 선다
@@ -76,8 +93,9 @@ export function App() {
     );
   };
 
-  const begin = (setup: Setup) => {
-    saveSetup(setup);
+  const begin = (setup: Setup, keep: Engine | undefined) => {
+    // AI를 찾기 전에 연습 모드로 들어간 것은 그것을 고른 것이 아니다
+    saveSetup({ ...setup, engine: keep });
     const state = createGame(configFrom(setup));
     const session = openSession(
       { state, seen: 0, seeAll: setup.mode === 'director', marks: [], engine: setup.engine },
@@ -95,7 +113,7 @@ export function App() {
     setPlace({ at: 'lobby', ended: endedGame(session) });
   };
 
-  // 다른 창에서 판이 나아갔다. 여기 남은 옛 판이 덮어쓰기 전에 로비로 나가 새로 읽는다. 다 끝난 결과를 읽는 창은 저장할 것이 없으니 둔다
+  // 다른 창에서 판이 나아갔다. 여기 남은 옛 판이 덮어쓰기 전에 처음 화면으로 나가 새로 읽는다. 다 끝난 결과를 읽는 창은 저장할 것이 없으니 둔다
   useEffect(() =>
     watchGame(() => {
       if (place.at === 'lobby') setPlace({ ...place });

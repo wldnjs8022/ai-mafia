@@ -97,7 +97,7 @@ function troubleFrom(text: string): LlmError {
   }
   // 요금제에 없는 모델이라고 할 때도 /login을 해 보라는 말이 붙어 온다
   if (NO_MODEL.test(text)) {
-    return new LlmError('unreachable', '이 계정으로는 고른 모델을 쓸 수 없어요. 로비로 나가서 다른 모델을 골라 주세요.');
+    return new LlmError('unreachable', '이 계정으로는 고른 모델을 쓸 수 없어요. 처음 화면으로 나가서 다른 모델을 골라 주세요.');
   }
   if (LOGIN.test(text)) {
     return new LlmError(
@@ -113,7 +113,7 @@ function troubleFrom(text: string): LlmError {
     return new LlmError('limited', '지금 Claude를 찾는 사람이 많아요. 잠시 뒤에 다시 시도해 주세요.');
   }
   if (MODEL_LIMIT.test(text)) {
-    return new LlmError('limited', '고른 모델의 한도를 다 썼어요. 로비로 나가서 다른 모델을 고르면 이어 할 수 있어요.');
+    return new LlmError('limited', '고른 모델의 한도를 다 썼어요. 처음 화면으로 나가서 다른 모델을 고르면 이어 할 수 있어요.');
   }
   if (LIMIT.test(text)) {
     return new LlmError(

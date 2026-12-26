@@ -1,0 +1,210 @@
+/* 모두의 카드. 등불이 놓인 책상 위에 저마다의 카드 두 장과 이름표가 놓여 있다 */
+.hands-storey {
+  background: url('../art/img/bg/desk.webp') 50% 0 / cover;
+}
+.open-hands {
+  --gap: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px var(--gap);
+  max-width: calc(var(--row) * (300px + var(--gap)));
+  margin: 0 auto;
+  padding-top: 44px;
+}
+.open-hand {
+  container-type: inline-size;
+  width: min(300px, (100% - (var(--row) - 1) * var(--gap)) / var(--row));
+}
+/* 카드의 크기와 자리는 한 사람 몫의 폭(cqw)으로 잰다 */
+.open-cards {
+  position: relative;
+  height: calc(80 * var(--cqw));
+}
+.open-cards .card {
+  position: absolute;
+}
+.open-cards .open-face {
+  left: calc(7 * var(--cqw));
+  top: var(--cqw);
+  width: calc(57 * var(--cqw));
+  transform: rotate(-4deg);
+}
+.open-cards .open-secret {
+  right: calc(5 * var(--cqw));
+  top: calc(6 * var(--cqw));
+  width: calc(51 * var(--cqw));
+  transform: rotate(6deg);
+}
+/* 사람 카드의 바탕. 극장 간판처럼 가운데서 빛살이 퍼진다 */
+.open-face .card-face {
+  background: repeating-conic-gradient(from 4deg at 50% 62%, #5a5277 0 9deg, #4b4468 9deg 18deg);
+}
+.open-hand.mafia .open-face .card-face {
+  background: repeating-conic-gradient(from 4deg at 50% 62%, #8a2a2c 0 9deg, #6d1d22 9deg 18deg);
+}
+.open-hand.dead .open-face .pic {
+  filter: saturate(0.6) brightness(0.86);
+}
+.open-note {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+  margin-top: calc(-13 * var(--cqw));
+  padding: 11px 18px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% / 420px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(190, 132, 56, 0.9),
+    0 6px 9px var(--drop);
+}
+.open-note h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.open-note h3 b {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 10px 2px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #4a2d1c;
+  background: #e2bf8d;
+  border-radius: 3px;
+}
+.open-note h3 .tag {
+  vertical-align: 2px;
+}
+.open-hand.mafia .open-note h3 b {
+  color: var(--cream);
+  background: var(--wine);
+}
+.open-fate {
+  margin-left: auto;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--ash);
+}
+.open-told {
+  flex: 1 0 100%;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(120, 74, 44, 0.55);
+  text-wrap: pretty;
+}
+.open-told b {
+  margin-right: 3px;
+  font-weight: 700;
+  color: #7a4a10;
+}
+/* 판이 도는 동안 찍어 둔 의심의 밀랍 도장. 이제야 맞았는지 안다 */
+.open-mark {
+  position: absolute;
+  right: -9px;
+  bottom: -23px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 4px 4px rgba(16, 4, 6, 0.55));
+}
+.open-mark span {
+  margin-right: -20px;
+  padding: 2px 28px 4px 22px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--cream);
+  background: #7d5a48;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%);
+}
+.open-hand.mafia .open-mark span {
+  background: var(--wine);
+}
+.open-mark .pic {
+  position: relative;
+  width: 58px;
+}
+.open-note:has(.open-mark) {
+  padding-bottom: 28px;
+}
+
+@media (max-width: 1060px) {
+  .open-hands {
+    --gap: 22px;
+  }
+  .open-hand {
+    --few: min(var(--row), 3);
+    width: calc((100% - (var(--few) - 1) * var(--gap)) / var(--few));
+  }
+}
+/* 전화기를 세로로 들면 카드 옆에 이름표가 놓인다 */
+@media (max-width: 699px), (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  /* 세로로 긴 책상 그림을 위와 아래에 제 크기로 깔고, 그 사이의 긴 가운데는 나뭇결만 늘여 잇는다 */
+  .hands-storey::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      url('../art/img/bg/desk-tall.webp') 0 0 / 100% auto no-repeat,
+      url('../art/img/bg/desk-tall.webp') 0 100% / 100% auto no-repeat;
+    -webkit-mask: linear-gradient(#000 calc(50 * var(--vw)), transparent calc(120 * var(--vw)) calc(100% - 100 * var(--vw)), #000 calc(100% - 50 * var(--vw)));
+    mask: linear-gradient(#000 calc(50 * var(--vw)), transparent calc(120 * var(--vw)) calc(100% - 100 * var(--vw)), #000 calc(100% - 50 * var(--vw)));
+  }
+  .open-hands {
+    gap: 22px;
+    max-width: none;
+    padding-top: 26px;
+  }
+  .open-hand {
+    container-type: normal;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 460px;
+  }
+  .open-cards {
+    flex: none;
+    width: 170px;
+    height: 150px;
+  }
+  .open-cards .open-face {
+    left: 2px;
+    top: 0;
+    width: 102px;
+  }
+  .open-cards .open-secret {
+    right: 0;
+    top: 13px;
+    width: 94px;
+  }
+  .open-note {
+    flex: 1;
+    gap: 2px 8px;
+    margin: 0 0 0 -13px;
+    padding: 9px 11px 12px 13px;
+  }
+  .open-note h3 {
+    font-size: 20px;
+  }
+  .open-mark {
+    right: -5px;
+    bottom: -17px;
+  }
+  .open-mark .pic {
+    width: 46px;
+  }
+  .open-note:has(.open-mark) {
+    padding-bottom: 24px;
+  }
+}

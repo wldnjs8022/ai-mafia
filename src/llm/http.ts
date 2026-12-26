@@ -33,9 +33,14 @@ const STALE = 401;
 let token = '';
 
 async function askStatus(signal?: AbortSignal): Promise<ServerStatus | null> {
-  const timeout = AbortSignal.timeout(STATUS_MS);
+  // AbortSignal.any가 하는 일이지만 사파리는 17.4부터 안다
+  const either = new AbortController();
+  const stop = () => either.abort();
+  const timer = setTimeout(stop, STATUS_MS);
+  signal?.addEventListener('abort', stop);
+  if (signal?.aborted) stop();
   try {
-    const response = await fetch('api/status', { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+    const response = await fetch('api/status', { signal: either.signal, priority: 'high' });
     if (!response.ok) return null;
     const status = (await response.json()) as Partial<ServerStatus> | null;
     if (typeof status?.token !== 'string' || !Array.isArray(status.connections)) return null;
@@ -44,6 +49,9 @@ async function askStatus(signal?: AbortSignal): Promise<ServerStatus | null> {
   } catch {
     // 서버 없이 열렸다
     return null;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
   }
 }
 

@@ -1,9 +1,8 @@
-// 언덕 위에 선 사람들. 고를 차례면 단추가 되고, 구경할 때는 그냥 서 있다.
+// 벽에 난 방 창들. 이 판에 앉은 사람마다 하나씩, 언제나 같은 자리에 있다.
 
-import type { Emotion, PlayerId, Role } from '../../core/types.ts';
 import { ROLE_NAMES } from '../../content/words.ts';
-import { portrait } from '../art/index.ts';
-import { Card } from '../parts/Card.tsx';
+import type { Emotion, PlayerId, Role } from '../../core/types.ts';
+import { Window, type RoomState } from './Window.tsx';
 
 export interface Tip {
   text: string;
@@ -11,66 +10,71 @@ export interface Tip {
   tone: 'paper' | 'violet';
 }
 
-export interface Standing {
+export interface Room {
   id: PlayerId;
   name: string;
-  mine?: boolean;
+  state: RoomState;
+  /** 내다보는 얼굴 */
+  feeling?: Emotion;
   tips: Tip[];
-  picked: boolean;
-  /** 고를 수 없는 사람. 까닭은 tips에 적는다 */
-  locked?: boolean;
+  picked?: boolean;
+  /** 고를 수 있는 방이면 단추가 된다. 고를 수 없으면 까닭을 tips에 적는다 */
+  choice?: 'free' | 'barred' | undefined;
   role?: Role | null;
 }
 
 interface PeopleProps {
-  people: Standing[];
-  /** 고른 사람의 얼굴 */
-  reaction?: Emotion;
+  rooms: Room[];
   label: string;
-  onPick?: (id: PlayerId) => void;
-  /** 이미 골라서 나머지는 물러난 때 */
-  settled?: boolean;
+  onPick?: ((id: PlayerId) => void) | undefined;
 }
 
-export function People({ people, reaction = 'surprised', label, onPick, settled = false }: PeopleProps) {
+export function People({ rooms, label, onPick }: PeopleProps) {
   return (
-    <ul className={`night-people of-${people.length} ${settled ? 'settled' : ''}`} aria-label={label}>
-      {people.map(({ id, name, mine, tips, picked, locked, role }) => {
-        const inside = (
-          <>
-            <Card svg={portrait(id, picked ? reaction : 'calm')} band={mine ? '나' : name} mine={mine ?? false} />
-            {tips.length > 0 && (
-              <span className="night-tips">
-                {tips.map((tip) => (
-                  <span key={tip.text} className={tip.tone}>
-                    {tip.text}
-                  </span>
-                ))}
-              </span>
-            )}
-          </>
-        );
-        const state = `night-person ${picked ? 'picked' : ''} ${locked ? 'locked' : ''}`;
-        return (
-          <li key={id}>
-            {onPick ? (
-              <button
-                type="button"
-                className={state}
-                aria-pressed={picked}
-                aria-label={[mine ? '나' : name, ...tips.map((tip) => tip.text)].join(', ')}
-                disabled={locked}
-                onClick={() => onPick(id)}
-              >
-                {inside}
-              </button>
-            ) : (
-              <span className={state}>{inside}</span>
-            )}
-            {role && <span className={`night-role ${role}`}>{ROLE_NAMES[role]}</span>}
-          </li>
-        );
-      })}
+    <ul className={`night-people of-${rooms.length}`} aria-label={label} tabIndex={-1}>
+      {rooms.map((room) => (
+        <li key={room.id} className={`${room.picked ? 'picked' : ''} ${room.choice === 'barred' ? 'barred' : ''}`}>
+          {onPick && room.choice ? (
+            <button
+              type="button"
+              className="night-room"
+              aria-pressed={room.picked ?? false}
+              aria-label={[room.name, ...room.tips.map((tip) => tip.text)].join(', ')}
+              disabled={room.choice === 'barred'}
+              onClick={() => onPick(room.id)}
+            >
+              <Front {...room} />
+            </button>
+          ) : (
+            <span className="night-room">
+              <Front {...room} />
+            </span>
+          )}
+        </li>
+      ))}
     </ul>
+  );
+}
+
+function Front({ id, name, state, feeling, tips, role }: Room) {
+  const empty = state === 'empty';
+  return (
+    <>
+      <Window id={id} state={state} {...(feeling && { feeling })} />
+      <span className="room-plate">
+        {role && !empty && <span className={`role-chip ${role}`}>{ROLE_NAMES[role]}</span>}
+        {name}
+        {empty && <span className="sr">, 빈방</span>}
+      </span>
+      {tips.length > 0 && (
+        <span className="room-tips">
+          {tips.map((tip) => (
+            <span key={tip.text} className={tip.tone}>
+              {tip.text}
+            </span>
+          ))}
+        </span>
+      )}
+    </>
   );
 }

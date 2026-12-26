@@ -1,0 +1,361 @@
+/* 규칙. 종이 두루마리를 내려 읽는다. 장마다 다른 물건이 놓여 있다 */
+.rules {
+  /* 늘어선 인형의 크기를 이 종이의 폭에 맞춘다(--cqw) */
+  container-type: inline-size;
+  display: grid;
+  gap: 34px;
+  padding-bottom: 6px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+/* 장 제목 양쪽으로 금줄과 별이 이어진다 */
+.rule h3 {
+  display: grid;
+  grid-template-columns: minmax(20px, 1fr) auto minmax(20px, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.3;
+  color: #8d1f22;
+}
+.rule h3::before,
+.rule h3::after {
+  content: '';
+  height: 16px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0 9.6 6.4 16 8 9.6 9.6 8 16 6.4 9.6 0 8 6.4 6.4Z' fill='%23b9822f'/%3E%3C/svg%3E")
+      100% 50% / 16px no-repeat,
+    linear-gradient(#c08a38, #c08a38) 0 50% / calc(100% - 22px) 2px no-repeat;
+}
+.rule h3::after {
+  transform: scaleX(-1);
+}
+.rule h4 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.rule > p {
+  max-width: 44em;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* 들머리: 붉은 달이 뜬 산장 */
+.rules-opening {
+  --tall: 236px;
+  position: relative;
+  height: var(--tall);
+  overflow: hidden;
+  /* 그림이 오기 전에도 흰 글이 읽혀야 한다 */
+  background: #1c0f19;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 0 4px #4a2212,
+    0 6px 9px var(--drop);
+}
+/* 통째로 그리고 넘치는 데는 상자가 자른다(base.css의 .photo처럼) */
+.rules-opening .pic {
+  --x: 100%;
+  --y: 42%;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: max(100%, 1.777 * var(--tall));
+  max-width: none;
+  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+}
+.rules-opening p {
+  position: absolute;
+  left: 34px;
+  top: 50%;
+  width: 47%;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.7;
+  color: var(--cream);
+  text-shadow: 0 2px 5px #000;
+  transform: translateY(-50%);
+}
+
+/* 이기는 법 */
+.rules-wins > ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.rules-wins li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  text-align: center;
+}
+.rules-wins .pic {
+  width: 236px;
+  filter: drop-shadow(0 4px 5px var(--drop));
+}
+.rules-wins p {
+  text-wrap: balance;
+}
+.rules-wins p span {
+  display: block;
+}
+.rules-wins .rules-doll {
+  width: 38px;
+}
+/* 처형된 마피아 */
+.rules-out {
+  position: relative;
+}
+.rules-out .rules-doll {
+  opacity: 0.6;
+}
+.rules-out::after {
+  content: '';
+  position: absolute;
+  inset: 4px -4px 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 48'%3E%3Cpath d='m4 6 66 38M70 5 5 45' stroke='%23fbeedb' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='m4 6 66 38M70 5 5 45' stroke='%238d1f22' stroke-width='5.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    50% / contain no-repeat;
+}
+.rules-equal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  color: #8d1f22;
+}
+
+/* 역할: 포도주색 천 위에 놓인 카드 넷 */
+.rules-roles > ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  padding: 24px 26px 22px;
+  color: var(--cream);
+  background: url('../art/img/ui/cloth.webp') 50% / 560px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 3px 12px rgba(12, 2, 3, 0.75),
+    0 0 0 2px var(--gold),
+    0 0 0 4px #4a2212;
+}
+.rules-roles li {
+  text-align: center;
+  text-wrap: balance;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.rules-roles .card {
+  margin-bottom: 14px;
+}
+.rules-roles li:nth-child(odd) .card {
+  transform: rotate(-1.4deg);
+}
+.rules-roles li:nth-child(even) .card {
+  transform: rotate(1.2deg);
+}
+
+/* 사람 수: 줄에 집게로 걸어 둔 종이 셋 */
+.rules-sizes > ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+  padding: 0 8px;
+}
+.rules-sizes > ul::before {
+  content: '';
+  position: absolute;
+  inset: -12px -20px auto;
+  height: 18px;
+  border-bottom: 3px solid #b98a52;
+  border-radius: 50%;
+}
+.rules-sizes > ul > li {
+  position: relative;
+  isolation: isolate;
+  padding: 16px 12px 14px;
+  text-align: center;
+}
+.rules-sizes > ul > li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(255, 250, 240, 0.66), rgba(255, 250, 240, 0.66)),
+    url('../art/img/ui/paper.webp') 30% 40% / 380px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(82, 40, 22, 0.18),
+    0 5px 8px rgba(40, 14, 8, 0.4);
+  transform: rotate(-0.9deg);
+}
+.rules-sizes > ul > li:nth-child(even)::after {
+  transform: rotate(0.8deg);
+}
+.rules-sizes > ul > li::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 11px;
+  height: 24px;
+  margin-left: -6px;
+  background: linear-gradient(90deg, #a8743d, #d9a566 45%, #96632f);
+  border-radius: 2px;
+  box-shadow: 0 2px 3px rgba(40, 14, 8, 0.5);
+}
+.rules-sizes h4 {
+  font-size: 22px;
+}
+.rules-sizes li p {
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.rules-line {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+.rules-dolls {
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 2px 2px rgba(40, 14, 8, 0.5));
+}
+.rules-doll {
+  display: block;
+  width: clamp(30px, 3.95 * var(--cqw), 37px);
+  height: auto;
+}
+.rules-doll + .rules-doll {
+  margin-left: -13px;
+}
+
+/*
+  종이의 폭이 699px 아래일 때와 459px 아래일 때(아래, 그리고 rules-scenes.css와 cutaway.css).
+  종이는 창보다 64px 좁고, 세로로 든 태블릿에서는 화면을 1.45배로 키운다. @container로 종이의 폭을 바로 재면
+  사파리가 키운 뒤의 값으로 재어 넓은 배치가 걸린다. 그래서 창의 폭으로 바꾸어 적는다
+*/
+@media (max-width: 763px), (max-width: 899px) and (min-height: 800px) {
+  .rule > p {
+    text-align: left;
+  }
+  .rules-opening {
+    --tall: 330px;
+  }
+  .rules-opening .pic {
+    --x: 78%;
+    --y: 50%;
+  }
+  .rules-opening p {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 60px 18px 16px;
+    font-size: 18px;
+    line-height: 1.6;
+    text-wrap: balance;
+    background: linear-gradient(transparent, rgba(12, 5, 9, 0.86) 42%);
+    transform: none;
+  }
+  .rules-doll {
+    width: 37px;
+  }
+
+  .rules-roles > ul {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 20px;
+    padding: 16px;
+  }
+  .rules-roles li {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .rules-roles .card {
+    margin: 0;
+  }
+
+  /* 왼쪽에 몇 명인지와 설명, 오른쪽에 인형 */
+  .rules-sizes > ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .rules-sizes > ul::before {
+    content: none;
+  }
+  .rules-sizes > ul > li {
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    gap: 0 18px;
+    padding: 14px 22px 13px 24px;
+    text-align: left;
+  }
+  .rules-sizes h4 {
+    align-self: end;
+  }
+  .rules-line {
+    grid-area: 1 / 2 / 3;
+    gap: 10px;
+    margin: 4px 0 0;
+  }
+}
+@media (max-width: 523px), (min-width: 600px) and (max-width: 758px) and (min-height: 800px) {
+  .rule h3 {
+    gap: 12px;
+    font-size: 21px;
+  }
+  .rules-wins > ul {
+    gap: 14px;
+  }
+  .rules-wins .pic {
+    width: 100%;
+  }
+  .rules-wins .rules-doll {
+    width: 30px;
+  }
+  .rules-equal {
+    gap: 8px;
+  }
+  .rules-wins li {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .rules-wins p span {
+    display: inline;
+  }
+  .rules-sizes > ul > li {
+    display: block;
+    padding-inline: 12px;
+    text-align: center;
+  }
+  .rules-line {
+    margin-bottom: 8px;
+  }
+}

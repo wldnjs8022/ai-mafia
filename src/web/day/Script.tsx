@@ -1,9 +1,10 @@
 // 지금까지 오간 말과 일어난 일 모두.
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { claimsIn } from '../../core/claims.ts';
 import { nameIn } from '../../core/narrate.ts';
 import type { Snapshot } from '../session.ts';
+import '../styles/grained.css';
 import { Entry } from './Entry.tsx';
 import './script.css';
 
@@ -13,10 +14,6 @@ const NEAR = 48;
 const SPARE = 100;
 /** 맨 위 글 위에 남길 여백. 앞 글의 아래 여백보다 작아야 앞 글이 비치지 않는다 */
 const HEADROOM = 8;
-/** 전화기에서 칸이 이보다 낮게 눌리면 여백을 두지 않는다. 첫 줄이 밀려 내 자리의 언덕에 가린다 */
-const LOW = 48;
-/** 이보다 낮으면 접힌 칸이다. 이름 한 줄도 다 들어가지 않으니, 반 토막이 비치느니 빈 종이를 보인다 */
-const FOLDED = 28;
 
 interface ScriptProps {
   snap: Snapshot;
@@ -25,10 +22,34 @@ interface ScriptProps {
   /** 다시 보는 중인 말 */
   replaySeq: number | null;
   onReplay: (seq: number) => void;
+  onClose: () => void;
 }
 
-export function Script({ snap, hiddenSeq, replaySeq, onReplay }: ScriptProps) {
+/** 펼치면 제목에 초점을 주고, 걷으면 펼치려고 누른 단추로 되돌린다. Esc로도 걷는다 */
+function useFocusInside(onClose: () => void) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    title.current!.focus({ preventScroll: true });
+    return () => {
+      if (document.activeElement === document.body && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      if ((event.target as HTMLElement).closest('input, textarea, select') || document.querySelector('dialog[open]')) return;
+      onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return title;
+}
+
+export function Script({ snap, hiddenSeq, replaySeq, onReplay, onClose }: ScriptProps) {
   const { view, seeAll } = snap;
+  const title = useFocusInside(onClose);
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const pad = useRef<HTMLDivElement>(null);
@@ -77,7 +98,15 @@ export function Script({ snap, hiddenSeq, replaySeq, onReplay }: ScriptProps) {
   const nameOf = nameIn(view);
   const claims = new Map(claimsIn(view.log).map((claim) => [claim.seq, claim.role]));
   return (
-    <div className="script">
+    <aside className="script" aria-label="기록">
+      <header>
+        <h2 ref={title} tabIndex={-1} className="plaque">
+          기록
+        </h2>
+        <button type="button" className="btn" onClick={onClose}>
+          닫기
+        </button>
+      </header>
       <div className="script-scroll" ref={box} onScroll={onScroll} tabIndex={0} role="region" aria-label="지금까지 오간 말">
         {events.length === 0 && <p className="script-empty">여기에 오간 말과 일어난 일이 모두 남는다.</p>}
         <ol ref={list}>
@@ -98,36 +127,35 @@ export function Script({ snap, hiddenSeq, replaySeq, onReplay }: ScriptProps) {
         <div ref={pad} />
       </div>
       {behind && (
-        <button type="button" className="script-new" onClick={follow}>
+        <button type="button" className="btn yellow script-new" onClick={follow}>
           새 말이 있어요
         </button>
       )}
-    </div>
+    </aside>
   );
 }
 
 /** 칸과 그 안에 든 글의 높이 */
 const sizeOf = (box: HTMLElement) => `${box.clientHeight}/${box.scrollHeight}`;
 
-/** 이만큼 굴리면 그 글이 맨 위에 온다 */
+/** 이만큼 굴리면 그 글이 맨 위에 온다. 큰 화면에서는 통째로 키워 그리므로(--zoom) 잰 길이를 도로 나눈다 */
 function topOf(entry: Element, box: HTMLElement): number {
-  const room = box.clientHeight < LOW ? 0 : HEADROOM;
-  return entry.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - room;
+  const seen = box.getBoundingClientRect();
+  const zoom = seen.height / box.offsetHeight || 1;
+  return (entry.getBoundingClientRect().top - seen.top) / zoom + box.scrollTop - HEADROOM;
 }
 
 /** 따라가는 동안 멈춰 있을 자리. 마지막 글이 칸보다 길면 맨 아래 대신 누가 한 말인지부터 보인다 */
 function restOf(box: HTMLElement, list: HTMLElement): number {
   const bottom = box.scrollHeight - box.clientHeight;
   const last = list.lastElementChild;
-  return last && box.clientHeight >= FOLDED ? Math.min(bottom, topOf(last, box)) : bottom;
+  return last ? Math.min(bottom, topOf(last, box)) : bottom;
 }
 
 function scrollToLast(box: HTMLElement, list: HTMLElement, pad: HTMLElement): void {
   pad.style.height = '0px';
   const over = box.scrollHeight - box.clientHeight;
-  if (box.clientHeight < FOLDED) {
-    pad.style.height = `${box.clientHeight}px`;
-  } else if (over > 0) {
+  if (over > 0) {
     const tops = [...list.querySelectorAll('.script-scroll > ol > li, .vote-groups > li')].map((entry) => topOf(entry, box));
     const gap = (tops.find((top) => top >= over) ?? over) - over;
     if (gap <= SPARE) pad.style.height = `${gap}px`;

@@ -1,0 +1,256 @@
+/* 다 알고 구경하기. 사람 카드 뒤에서 역할 카드가 비스듬히 나오고 이름판과 쪽지가 붙는다 */
+.deal-news {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  margin-top: clamp(6px, 2.4 * var(--vh), 24px);
+  padding: 8px 30px 10px;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink);
+  transition:
+    opacity 0.3s 0.5s,
+    transform 0.5s 0.5s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+/* 마피아의 카드가 다 뒤집혀야 이름을 적은 쪽지도 나온다 */
+.deal-news.wait {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-30px);
+  transition: none;
+}
+.deal-news::before,
+.deal-facts h2::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-image: url('../art/img/ui/plate.webp') 48 fill / 13px stretch;
+  background: linear-gradient(#f0d3b8 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  filter: var(--joint) drop-shadow(0 3px 4px var(--drop));
+}
+.deal-news b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--wine);
+}
+
+.deal-hands {
+  /* 가로로는 기울어 나온 역할 카드까지, 세로로는 이름판과 쪽지까지 들어갈 만큼 */
+  --card: min(
+    (100 * var(--vw) - 2 * (var(--rim) + var(--side)) - 16px) / var(--count) / 1.25,
+    (100 * var(--vh) - var(--go) - var(--rim) - 240px) / 2.02
+  );
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: start;
+  padding-bottom: var(--go);
+}
+.deal-hands li {
+  display: grid;
+  justify-items: center;
+  width: calc(var(--card) * 1.25);
+  /* 가운데는 높고 양끝은 낮다 */
+  transform: translateY(calc(var(--off) * var(--off) * 8px)) rotate(calc(var(--off) * 1.5deg));
+}
+.deal-hands .flip {
+  width: var(--card);
+  margin-top: calc(var(--card) * 0.66);
+  /* 뒤에서 나온 역할 카드까지 쳐서 가운데 */
+  margin-right: calc(var(--card) * 0.12);
+}
+.deal-hands .card {
+  box-shadow:
+    0 0 0 1px rgba(74, 34, 18, 0.65),
+    0 2px 3px rgba(12, 4, 3, 0.5),
+    0 8px 14px rgba(12, 4, 3, 0.55);
+}
+.deal-hands .turn-card {
+  transition:
+    transform 0.75s cubic-bezier(0.5, 0.05, 0.2, 1.15),
+    translate 0.6s cubic-bezier(0.3, 1.2, 0.4, 1),
+    rotate 0.6s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+/* 엎어 놓았을 때는 두 장이 포개져 있다가, 뒤집힌 뒤에 역할이 뒤에서 솟는다 */
+.deal-hands .deal-role {
+  position: absolute;
+  inset: 0;
+  translate: 15% -49%;
+  rotate: 9deg;
+}
+.deal-hands .flip:not(.down) .deal-role {
+  transition-delay: 0.1s, 0.45s, 0.45s;
+}
+.deal-hands .down .deal-role {
+  translate: 4% -3%;
+  rotate: 4deg;
+}
+.deal-hands .deal-face {
+  rotate: -2deg;
+}
+@media (hover: hover) and (min-width: 900px) {
+  .deal-hands .flip:not(.down):hover .deal-role {
+    translate: 15% -56%;
+    transition-delay: 0s;
+  }
+}
+/* 등불 앞에 선 종이 인형 */
+.deal-face .card-face {
+  background: radial-gradient(circle at 50% 40%, #e2b878 0 43%, #b98a58 43.6% 60%, #97683f 60.6%);
+}
+.deal-face .turn-back .card-face {
+  background: var(--wood);
+}
+.mafia .deal-face .turn-front .card-face {
+  background: radial-gradient(circle at 50% 38%, #b5302b 0 43%, #7d1f22 43.6% 60%, #571519 60.6%);
+}
+.deal-face .turn-front .pic {
+  object-position: 50% 0;
+}
+
+.deal-facts {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  margin-top: -26px;
+  font-size: clamp(14px, var(--card) * 0.084, 17px);
+  transition:
+    opacity 0.3s 0.35s,
+    transform 0.4s 0.35s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+.wait .deal-facts {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-30px);
+  transition: none;
+}
+.deal-facts h2 {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  height: 2.05em;
+  padding: 0 0.9em 0.12em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.deal-facts b {
+  font-weight: 700;
+  font-size: 0.72em;
+  color: var(--ash);
+}
+.mafia .deal-facts h2 {
+  color: var(--cream);
+  text-shadow: 0 2px 2px rgba(20, 4, 4, 0.7);
+}
+.mafia .deal-facts b {
+  color: var(--gilt);
+}
+.mafia .deal-facts h2::before {
+  border-image: url('../art/img/ui/plaque.webp') 82 85 fill / 18px 19px stretch;
+  background: linear-gradient(var(--wine) 0 0) 50% / calc(100% - 20px) calc(100% - 20px) no-repeat;
+  filter: var(--joint-red) drop-shadow(0 3px 4px var(--drop));
+}
+.deal-facts p {
+  width: calc(var(--card) * 1.12);
+  margin-top: -9px;
+  padding: 16px 10px 11px;
+  font-size: max(14px, 0.94em);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  transform: rotate(-1.2deg);
+  filter: drop-shadow(0 3px 4px rgba(12, 4, 3, 0.65));
+}
+/* 귀퉁이를 동그랗게 오려 낸 쪽지 */
+.deal-facts p::before {
+  --hole: #0000 6px, #000 6.6px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f3dfc8 url('../art/img/ui/paper.webp') 50% / 420px;
+  mask:
+    radial-gradient(circle at 0 0, var(--hole)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, var(--hole)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--hole)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--hole)) 100% 100% / 51% 51% no-repeat;
+}
+
+/* 세로로 긴 큰 태블릿. 셋씩 두 줄로 크게 놓는다 */
+@media (min-width: 900px) and (max-aspect-ratio: 4/5) {
+  .deal-hands {
+    --card: min(26 * var(--vw), (100 * var(--vh) - var(--go) - var(--rim) - 130px) / 5);
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .deal-hands li {
+    transform: rotate(calc(var(--off) * 0.8deg));
+  }
+}
+
+/* ── 전화기: 두 줄로 놓고, 역할 카드는 옆으로 나온다 ── */
+@media (max-width: 899px) {
+  .deal-news {
+    margin-top: 14px;
+    padding: 6px 18px 8px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .deal-news b {
+    display: block;
+    font-size: 17px;
+  }
+  .deal-hands {
+    --card: calc((100 * var(--vw) - 2 * (var(--rim) + var(--side)) - 10px) / 2 / 1.74);
+    display: flex;
+    flex-wrap: wrap;
+    place-content: center;
+    gap: 16px 10px;
+    padding: 16px 0 24px;
+  }
+  .deal-hands li {
+    width: calc(var(--card) * 1.74);
+    transform: none;
+  }
+  .deal-hands .flip {
+    margin: 0 calc(var(--card) * 0.62) 0 0;
+  }
+  .deal-hands .deal-role {
+    translate: 60% 3%;
+    rotate: 7deg;
+  }
+  .deal-hands .deal-face {
+    rotate: -3deg;
+  }
+  .deal-facts {
+    width: 100%;
+    margin-top: -22px;
+  }
+  .deal-facts b {
+    font-size: max(13px, 0.72em);
+  }
+  .deal-facts p {
+    width: 100%;
+    padding: 14px 9px 9px;
+  }
+}
+/* 폭이 넉넉하면 한 줄에 셋씩 */
+@media (min-width: 600px) and (max-width: 899px) {
+  .deal-hands {
+    --card: calc((100 * var(--vw) - 2 * (var(--rim) + var(--side)) - 20px) / 3 / 1.74);
+  }
+}

@@ -3,7 +3,7 @@
 import { josa } from '../../content/words.ts';
 import { nameIn } from '../../core/narrate.ts';
 import type { EventOf, GameView, Judgement } from '../../core/types.ts';
-import { InnerLines, Named, Who } from './bits.tsx';
+import { InnerLines, Named } from './bits.tsx';
 import { Face } from './Face.tsx';
 import { tallyOf } from './scene.ts';
 
@@ -14,9 +14,6 @@ export function Counting({ event, revealed, view }: { event: EventOf<'nominated'
   const open = event.ballots.slice(Math.max(0, revealed - (told ? 2 : 3)), revealed);
   return (
     <>
-      <Who name="개표">
-        {event.ballots.length}장 가운데 {revealed}장을 열었다
-      </Who>
       {revealed === 0 && <p className="say">표가 다 모였다. 한 장씩 연다.</p>}
       <ol className="ledger">
         {open.map((ballot, at) => (
@@ -53,8 +50,8 @@ export function verdictResult(event: EventOf<'judged'>, view: GameView): string 
 export function Nominated({ event, view }: { event: EventOf<'nominated'>; view: GameView }) {
   return (
     <>
-      <Who name="지목 투표 결과">{!event.nomineeId && '아무도 지목되지 않았다'}</Who>
       <p className="headline">{nominationResult(event, view)}</p>
+      {!event.nomineeId && <p className="telling">아무도 지목되지 않았다.</p>}
       <Tally event={event} view={view} />
     </>
   );
@@ -89,15 +86,13 @@ export function Judging({ event, revealed, done, view }: JudgingProps) {
   const nameOf = nameIn(view);
   const open = event.judgements.slice(0, revealed);
   const latest = open.at(-1);
-  // 표가 열릴 때마다 종이와 패가 움직이지 않게, 첫 표를 열기 전부터 자리를 잡아 둔다
+  // 표가 열릴 때마다 판이 커졌다 작아졌다 하지 않게, 첫 표를 열기 전부터 자리를 잡아 둔다
   const told = event.judgements.some((judgement) => judgement.inner) ? 'told' : '';
   return (
     <>
-      <Who name="처형 찬반">
-        {done ? '찬성이 더 많아야 처형한다' : `${event.judgements.length}장 가운데 ${revealed}장을 열었다`}
-      </Who>
       {done && <p className="headline">{verdictResult(event, view)}</p>}
-      <div className="sides">
+      {/* 표마다 아래에서 누가 어느 쪽인지 읽어 준다. 쌓이는 이름과 수까지 토막토막 읽히지 않게 한다 */}
+      <div className="sides" aria-live="off">
         <Side title="처형한다" guilty items={open} view={view} />
         <Side title="살려 둔다" guilty={false} items={open} view={view} />
       </div>
@@ -106,6 +101,7 @@ export function Judging({ event, revealed, done, view }: JudgingProps) {
         <div className={`latest ${told}`} key={latest.playerId}>
           <p>
             <b>{nameOf(latest.playerId)}</b>
+            <span className="sr">{latest.guilty ? '처형한다' : '살려 둔다'}</span>
             {latest.line ? <q>{latest.line}</q> : <span>말없이 표를 냈다</span>}
           </p>
           {latest.inner?.aside && <InnerLines inner={{ aside: latest.inner.aside }} />}

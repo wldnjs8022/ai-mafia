@@ -4,7 +4,7 @@
 import { claimAt } from '../core/claims.ts';
 import { canInterject } from '../core/game.ts';
 import { canConfess } from '../core/rules.ts';
-import { GameRunner, type TroubleChoice } from '../core/runner.ts';
+import { GameRunner, type TroubleChoice, type Waiting } from '../core/runner.ts';
 import {
   HUMAN_ID,
   type Answer,
@@ -54,6 +54,8 @@ export interface Snapshot {
   canConfess: boolean;
   /** 토론을 접고 투표로 넘어갈 수 있는지 */
   canSkipTalk: boolean;
+  /** 아침 소식이 다 지나가야 따를 것. 시킨 것이 먹었다고 그동안 알려 준다 */
+  queued: Waiting;
   /** 투표까지 남은 말의 수. 토론하는 장면이 아니면 null */
   talkLeft: number | null;
   /** 자리에 앉은 사람이 있는지 (구경이면 false) */
@@ -158,7 +160,7 @@ export class Session {
 
   snapshot = (): Snapshot => this.#snapshot;
 
-  /** 끝난 판을 돌아볼 때만 쓴다 */
+  /** 숨긴 것까지 다 든 진짜 판. 화면에는 끝난 판을 돌아볼 때만 내보인다 */
   get state(): GameState {
     return this.#runner.state;
   }
@@ -205,7 +207,7 @@ export class Session {
     } else {
       this.#runner.interject(HUMAN_ID, utterance);
     }
-    this.next();
+    this.#breakIn();
     this.#checkFree();
   }
 
@@ -229,21 +231,27 @@ export class Session {
     else if (kind === 'check' || kind === 'protect') this.#answer({ kind, playerId: HUMAN_ID, targetId });
   }
 
-  /** 지금 장면을 다 읽었으니 다음으로 */
+  /** 지금 장면을 다 읽었으니 다음으로. 막이나 수첩에 가려 쉬는 동안에는 못 본 장면이 넘어가지 않게 한다 */
   next(): void {
-    this.#finishWait();
+    if (!this.#hidden) this.#finishWait();
   }
 
   skipToVote(): void {
     this.#runner.skipToVote();
-    this.next();
+    this.#breakIn();
+  }
+
+  /** 투표로 넘어가기로 한 것을 무른다. 아침 소식이 지나가는 동안에만 그럴 틈이 있다 */
+  keepTalking(): void {
+    this.#runner.keepTalking();
+    this.#emit();
   }
 
   /** 답을 기다리는 중이면 그만 묻고, 이미 다 모였으면 남은 말을 멈추지 않고 넘긴다 */
   skipEpilogue(): void {
     this.#hurrying = true;
     this.#runner.skipEpilogue();
-    this.next();
+    this.#finishWait();
   }
 
   /** 글을 쓰는 동안에는 장면이 그대로 머물고, 다음 말이 밀고 들어오지 않는다 */
@@ -258,7 +266,7 @@ export class Session {
     this.#syncClock();
   }
 
-  /** 다른 탭을 보는 동안에는 함께 쉰다 */
+  /** 다른 탭을 보거나 막이 닫혀 있는 동안에는 함께 쉰다 */
   setHidden(hidden: boolean): void {
     this.#hidden = hidden;
     this.#syncClock();
@@ -287,7 +295,7 @@ export class Session {
     if (!trouble) return;
     this.#trouble = null;
     if (choice === 'script') this.#scripted = true;
-    this.#emit();
+    this.#syncClock();
     trouble.choose(choice);
   }
 
@@ -346,6 +354,12 @@ export class Session {
     });
   }
 
+  /** 끼어들면 하던 말은 거기서 끊는다. 아침 소식은 누가 숨졌는지 못 보고 지나가지 않게 그대로 둔다 */
+  #breakIn(): void {
+    if (this.#busy && this.#snapshot.talkLeft === null) this.#syncClock();
+    else this.#finishWait();
+  }
+
   #finishWait(): void {
     const timer = this.#timer;
     if (!timer) return;
@@ -373,7 +387,8 @@ export class Session {
   }
 
   get #free(): boolean {
-    return !this.#typing && !this.#paused && !this.#hidden;
+    // AI가 고장 났다고 묻는 창에는 판이 멈춰 있다고 적혀 있다
+    return !this.#typing && !this.#paused && !this.#hidden && !this.#trouble;
   }
 
   #whenFree(): Promise<void> {
@@ -427,7 +442,7 @@ export class Session {
         : { code: 'unreachable', message: error instanceof Error ? error.message : String(error) };
     return new Promise((choose) => {
       this.#trouble = { shown, choose };
-      this.#emit();
+      this.#syncClock();
     });
   }
 
@@ -488,6 +503,8 @@ export class Session {
     const alive = this.#playing && this.#humanAlive();
     const canSpeak =
       alive && scene === 'day' && (canInterject(state, HUMAN_ID) || this.#pending?.request.kind === 'defend');
+    // 장면이 하나뿐이면 그것이 끝나는 대로 따르니 밀렸다고 할 틈이 없다
+    const queued = this.#busy ? this.#runner.waiting : { says: [], vote: false };
     return {
       view: { ...view, phase, talk: { said, limit, cue: null } },
       scene,
@@ -498,8 +515,12 @@ export class Session {
       thinking: this.#busy ? [] : this.#waitingFor.filter((id) => id !== HUMAN_ID),
       ask: this.#pending?.request ?? null,
       canSpeak,
-      canConfess: canSpeak && canConfess(state.phase === 'nomination' ? { ...state, phase: 'discussion' } : state, HUMAN_ID),
+      canConfess:
+        canSpeak &&
+        !queued.says.some(({ confess }) => confess) &&
+        canConfess(state.phase === 'nomination' ? { ...state, phase: 'discussion' } : state, HUMAN_ID),
       canSkipTalk: scene === 'day' && state.phase === 'discussion',
+      queued,
       talkLeft: talking ? limit - said : null,
       playing: this.#playing,
       seeAll: this.#seesAll(),
@@ -527,9 +548,13 @@ export class Session {
 
   /** 정말 달라진 것이 있을 때만 저장한다. 옛 판을 열어 둔 창이 보이기만 해도 새 판을 덮어쓰면 안 된다 */
   #save(): void {
+    const { state } = this.#runner;
+    // 보여 주는 중인 장면은 아직 다 못 본 것이라, 새로 고치면 거기서부터 다시 본다. 마지막 뒷이야기는 떠 있기만 해도 다 본 판이다
+    const last = state.phase === 'over' && this.#seen === state.log.length;
+    const watching = this.#busy && !last ? this.#now : null;
     const next: Saved = {
-      state: this.#runner.state,
-      seen: this.#seen,
+      state,
+      seen: watching?.seq ?? this.#seen,
       seeAll: this.#seeAll,
       marks: this.#marks,
       scripted: this.#scripted,

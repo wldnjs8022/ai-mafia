@@ -1,6 +1,8 @@
-// 밤. 붉은 하늘과 달 아래에서 누군가는 고르고, 누군가는 자고, 누군가는 다 지켜본다.
+// 밤. 눈 덮인 산장의 바깥벽 앞에서 누군가는 고르고, 누군가는 자고, 누군가는 다 지켜본다.
 
+import { useEffect } from 'react';
 import { isLockedNight } from '../../core/rules.ts';
+import { preload } from '../art/pictures.ts';
 import { Asleep } from '../night/Asleep.tsx';
 import { MyErrand } from '../night/MyErrand.tsx';
 import { Watching } from '../night/Watching.tsx';
@@ -15,6 +17,8 @@ interface NightProps {
 
 export function Night({ session, snap, onNotebook }: NightProps) {
   const { view } = snap;
+  // 덧창이 열렸는데 방 안이 비어 있으면 안 된다
+  useEffect(() => preload(['bg/room']), []);
   const next = () => session.next();
   if (snap.seeAll) return <Watching snap={snap} onNext={next} />;
   const me = view.players.find((player) => player.id === view.meId);

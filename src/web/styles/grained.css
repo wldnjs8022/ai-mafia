@@ -1,0 +1,19 @@
+/* 종이판 그림을 크게 늘이면 결이 줄무늬가 된다. 금줄 안쪽에는 이음매 없는 종이를 덧대고 오목한 모서리만 도려낸다 */
+.panel.grained::after,
+.script::after {
+  --in: calc(var(--corner) * 0.31);
+  --near: calc(0% - var(--in));
+  --far: calc(100% + var(--in));
+  --cut: transparent calc(var(--corner) * 0.9), #000 calc(var(--corner) * 0.9 + 0.5px);
+  content: '';
+  position: absolute;
+  inset: var(--in);
+  z-index: -1;
+  background: var(--paper) url('../art/img/ui/paper.webp') 50% 0 / 380px;
+  mask:
+    radial-gradient(circle at var(--near) var(--near), var(--cut)),
+    radial-gradient(circle at var(--far) var(--near), var(--cut)),
+    radial-gradient(circle at var(--near) var(--far), var(--cut)),
+    radial-gradient(circle at var(--far) var(--far), var(--cut));
+  mask-composite: intersect;
+}

@@ -1,0 +1,537 @@
+/* 넓은 화면이 아닐 때의 처음 화면. 낱낱의 물건은 저마다의 파일에 있고 여기서는 자리만 다시 잡는다 */
+
+/* ── 벽이 좁으면 연기할 AI를 손님 아래에 붙인다 ── */
+@media (max-width: 1259px), (max-aspect-ratio: 1/1) {
+  /* 들보의 글이 두 줄이 되어도 눈에 묻히지 않는다 */
+  .cover {
+    --sill: 76px;
+  }
+  .sill {
+    height: calc(var(--sill) - 22px);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .hall {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .hall::before {
+    background: radial-gradient(760px 620px at 50% calc(100% - 560px), rgba(255, 190, 96, 0.42), transparent);
+  }
+  .guests {
+    width: 100%;
+  }
+  .hall-side {
+    position: relative;
+    width: min(100%, 520px);
+    margin-top: 40px;
+    padding-top: 20px;
+  }
+  .hall-side::before {
+    height: 142px;
+  }
+  .hall-go .btn.enter {
+    gap: 1.1em;
+    font-size: 32px;
+  }
+  /* 등을 매단 들보 */
+  .hall-side::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 50 * var(--vw));
+    top: 0;
+    width: calc(100 * var(--vw));
+    height: 22px;
+    background:
+      linear-gradient(rgba(255, 220, 170, 0.2), transparent 30%, rgba(20, 6, 4, 0.55)),
+      url('../art/img/ui/wood.webp') 50% 30% / max(100%, 620px) auto;
+    box-shadow:
+      0 -1px 0 rgba(12, 4, 2, 0.8),
+      0 6px 10px rgba(12, 4, 3, 0.75);
+  }
+}
+
+/* 자리가 좁으면 쪽지의 글을 두 줄로 접는다 */
+@media (max-width: 999px), (max-height: 559px) {
+  .saved {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    min-width: 0;
+    max-width: 440px;
+    margin: 3px 0 10px;
+    padding: 13px 14px 15px 21px;
+  }
+  .saved::after {
+    inset: 5px 6px auto;
+  }
+  .saved-words,
+  .saved-note {
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .saved-go {
+    grid-row-end: 2;
+  }
+  /* 글과 단추 아래에 줄을 긋고 덧붙인다 */
+  .saved-note {
+    grid-column-end: 3;
+    margin-top: 7px;
+    padding-top: 5px;
+    border-top: 1.5px solid rgba(117, 80, 63, 0.35);
+  }
+  .saved h2 {
+    font-size: min(24px, 6.2 * var(--vw));
+  }
+  .saved-faces li {
+    width: 22px;
+  }
+  .saved .btn {
+    --h: 52px;
+    min-width: 124px;
+    padding-inline: 10px;
+    font-size: min(20px, 5 * var(--vw));
+  }
+}
+
+/* 창이 낮으면 쪽지의 첫 줄을 빼서 로고와 열쇠표가 작아지지 않게 한다 */
+@media (min-width: 1000px) and (min-height: 560px) and (max-height: 799px),
+  (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .saved:has(.saved-note) .saved-words p:first-child {
+    display: none;
+  }
+}
+/* 더 낮으면 쪽지의 여백과 로고를 줄여 열쇠표에 내준다. 그냥 두면 열쇠표의 글이 8px까지 작아진다 */
+@media (min-height: 560px) and (max-height: 619px) and (min-aspect-ratio: 1/1) {
+  .cover-desk:has(.saved) {
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 3fr) auto auto;
+  }
+  .saved {
+    margin-block: 0 8px;
+    padding-block: 10px 12px;
+  }
+}
+/* 폭도 좁으면 단추를 줄이거나 글 아래로 내려 낱말이 토막 나지 않게 한다 */
+@media (min-width: 560px) and (max-width: 779px) and (max-height: 559px) {
+  .saved {
+    padding: 13px 11px 15px 15px;
+  }
+  .saved h2 {
+    font-size: 21px;
+  }
+  .saved-faces li {
+    width: 18px;
+  }
+  .saved .btn {
+    --h: 46px;
+    min-width: 92px;
+    padding-inline: 6px;
+    font-size: 17px;
+  }
+  .saved > .btn {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+}
+
+/* 들보가 짧으면 단추를 줄여 글의 자리를 낸다 */
+@media (max-width: 999px) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
+  .cover-desk {
+    --enter: 304px;
+  }
+  .cover .btn.enter {
+    --h: 60px;
+    gap: 0.7em;
+  }
+  .sill {
+    left: calc(max(30.2 * var(--vw), var(--col) / 2 + 12px + var(--rim)) + var(--enter) / 2 + 14px);
+    right: calc(var(--rim) + 12px);
+    gap: 12px;
+  }
+}
+@media (max-width: 779px) {
+  .sill-link {
+    display: none;
+  }
+}
+
+/* ── 세로로 긴 화면과 가로로 든 전화기. 들어가기 단추는 언제나 아래에 붙어 있다 ── */
+@media (max-aspect-ratio: 1/1), (max-height: 559px) {
+  /* 아래에 붙은 단추와 글의 높이. 굴릴 때의 여백도 여기에 맞춘다 */
+  :root:has(.lobby) {
+    --bar: 112px;
+  }
+  .lobby {
+    padding-bottom: calc(var(--rim) + var(--bar));
+  }
+  /* 첫 장과 벽 사이의 눈 덮인 문턱. 늘어진 눈은 벽 위로 넘어온다. 산장 그림은 제 상자(.lodge)가 가둔다 */
+  .cover {
+    overflow: visible;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -20px;
+    height: 44px;
+    background: url('../art/img/ui/snow-cap.webp') 50% 0 / 480px 100% repeat-x;
+  }
+  .go {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 9px calc(var(--rim) + 10px) calc(var(--rim) + 9px);
+    gap: 5px;
+    background:
+      linear-gradient(rgba(255, 220, 170, 0.14), transparent 26px, rgba(20, 6, 4, 0.5)),
+      var(--wood-deep) url('../art/img/ui/wood.webp') 50% 40% / max(114%, 620px) auto;
+    border-top: 2px solid #c08a3c;
+    box-shadow: 0 -6px 14px rgba(8, 4, 8, 0.75);
+  }
+  .lodge-cloud,
+  .lodge-halo,
+  .lodge-tree,
+  .beam,
+  .sill-link,
+  .hall-go {
+    display: none;
+  }
+  .sill {
+    position: static;
+    order: -1;
+    width: 100%;
+    height: auto;
+    min-height: 23px;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .cover .btn.enter {
+    --h: 62px;
+    width: min(100%, 420px);
+    margin: 0;
+    padding-inline: 8px;
+    font-size: min(25px, 7 * var(--vw));
+  }
+  .tale {
+    gap: 9px;
+    min-width: 0;
+    padding: 5px 0 0;
+  }
+  .tale::before,
+  .tale::after {
+    width: 24px;
+    height: 9px;
+    background-position: 100% 50%;
+    background-size: auto 100%;
+  }
+  .register {
+    grid-template-columns: 37fr 63fr;
+    width: min(100% - 10px, 480px);
+    height: auto;
+    min-height: 98px;
+    margin-top: 10px;
+  }
+  .page {
+    padding: 8px 8px 3px 14px;
+  }
+  .page p {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .page + .page {
+    padding: 4px 12px 3px 18px;
+  }
+  .page .ink-link {
+    margin-top: -4px;
+  }
+  .register input[name='name'] {
+    height: 44px;
+    font-size: 19px;
+  }
+  .talks-name {
+    padding: 0 4px 0 8px;
+  }
+  .talks label {
+    height: 44px;
+    font-size: min(17px, 4.5 * var(--vw));
+  }
+  .talks label.on::after {
+    width: min(54px, 108%);
+    height: 34px;
+  }
+  /* 구경할 때는 이름 칸이 없다. 그만큼 설명에 자리를 더 준다 */
+  .register:not(:has([name='name'])) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .register:not(:has([name='name'])) .talks {
+    flex-wrap: wrap;
+  }
+  .register:not(:has([name='name'])) .talks-name {
+    flex-basis: 100%;
+  }
+}
+
+/* 부제가 굴뚝 연기나 산장 벽에 걸치면 끝 글자까지 읽히게 밤하늘 색을 고르게 깐다 */
+@media (max-aspect-ratio: 1/1), (max-height: 559px) and (max-width: 559px) {
+  .tale {
+    background: rgba(31, 42, 82, 0.72);
+    border-radius: 20px;
+    box-shadow: 0 0 14px 13px rgba(31, 42, 82, 0.72);
+  }
+}
+
+/* ── 세로로 긴 화면. 로고와 열쇠표 사이로 산장이 보인다 ── */
+@media (max-aspect-ratio: 1/1) {
+  .cover {
+    /* 다음 장의 명판이 단추 위로 살짝 보인다 */
+    display: flex;
+    height: auto;
+    min-height: calc(100 * var(--vh) - var(--rim) - var(--bar) - clamp(34px, 6.8 * var(--vh), 58px));
+    padding: calc(var(--rim) + 7px) calc(var(--rim) + 8px) 24px;
+  }
+  .lodge-set {
+    --w: max(100 * var(--cqw), 100 * var(--cqh) * 941 / 1672);
+    left: calc((100 * var(--cqw) - var(--w)) * 0.86);
+    top: calc((100 * var(--cqh) - var(--w) * 1672 / 941) * 0.3);
+    aspect-ratio: 941 / 1672;
+  }
+  .lodge-glow.porch {
+    left: 36%;
+    top: 50%;
+    width: 44%;
+    height: 14%;
+  }
+  .lodge-glow.upstairs {
+    left: 45%;
+    top: 34%;
+    width: 38%;
+    height: 17%;
+  }
+  .lodge-dark {
+    left: 62.7%;
+    top: 40.8%;
+    width: 11.8%;
+    height: 4.6%;
+    clip-path: polygon(0 16%, 100% 0, 100% 86%, 0 100%);
+  }
+  .cover-desk {
+    --col: min(100%, 540px);
+    grid-template-rows: auto auto minmax(124px, 1fr) auto;
+    height: auto;
+    margin: 0 auto;
+  }
+  .logo {
+    height: min(18 * var(--vh), 40 * var(--vw), 250px);
+  }
+  .tale {
+    font-size: min(21px, 4.25 * var(--vw));
+  }
+  .keys {
+    align-self: end;
+    align-items: flex-end;
+    max-height: calc(19.5 * var(--vh));
+  }
+  .key {
+    --one: min(30.5 * var(--cqw), 74.9 * var(--cqh));
+    margin: 0 calc(var(--one) * 0.54 - var(--w) / 2);
+  }
+  .glints {
+    left: -10%;
+    width: 28%;
+  }
+  /* 벽 */
+  .hall {
+    padding: 25px calc(var(--rim) + 9px) 30px;
+  }
+  .guests-head {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  .guests-note {
+    font-size: 15px;
+  }
+  .guest-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 0;
+  }
+  .guest {
+    width: 90%;
+  }
+  .players {
+    padding-inline: 20px;
+  }
+}
+
+@media (min-width: 600px) and (max-aspect-ratio: 1/1) {
+  .guest-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .guest-list li {
+    width: 33.3%;
+  }
+}
+
+/* ── 가로로 든 전화기. 왼쪽에 로고, 오른쪽에 열쇠표와 숙박부 ── */
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  :root:has(.lobby) {
+    --bar: 62px;
+  }
+  .cover {
+    height: calc(100 * var(--vh) - var(--rim) - var(--bar));
+    min-height: 292px;
+    padding: calc(var(--rim) + 5px) calc(var(--rim) + 12px) 12px;
+  }
+  .cover-desk {
+    --col: 100%;
+    grid-template: minmax(0, 1fr) auto auto / 42fr 58fr;
+    column-gap: 18px;
+    margin: 0;
+  }
+  .logo {
+    grid-area: 1 / 1;
+    max-height: 170px;
+  }
+  .tale,
+  .saved {
+    grid-area: 2 / 1 / 4;
+    align-self: start;
+  }
+  .tale {
+    padding-top: 8px;
+    font-size: clamp(12px, 2 * var(--vw), 17px);
+  }
+  .keys {
+    grid-area: 1 / 2 / 3;
+  }
+  .register {
+    grid-area: 3 / 2;
+  }
+  .go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 6px calc(var(--rim) + 14px) calc(var(--rim) + 4px);
+  }
+  .sill {
+    width: auto;
+    text-align: left;
+    font-size: 15px;
+  }
+  .cover .btn.enter {
+    --h: 50px;
+    flex: none;
+    width: 300px;
+    font-size: 21px;
+  }
+  .guests-head {
+    flex-wrap: wrap;
+  }
+  .guests-note {
+    flex-basis: 200px;
+  }
+}
+
+/* ── 아주 크게 키워 보거나 화면이 아주 작을 때 ── */
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (max-width: 559px) {
+  :root:has(.lobby) {
+    --bar: 100px;
+  }
+  /* 글과 단추가 한 줄에 서지 못하면 위아래로 놓는다 */
+  .go {
+    flex-wrap: wrap;
+    gap: 2px 18px;
+  }
+  .sill {
+    flex: 1 1 100%;
+    font-size: 14px;
+    text-align: center;
+  }
+  .cover .btn.enter {
+    flex: 0 1 300px;
+    width: auto;
+  }
+  /* 첫 장도 둘째 장도 세로로 긴 화면처럼 한 줄로 쌓는다 */
+  .cover {
+    height: auto;
+    padding-bottom: 24px;
+  }
+  .cover-desk {
+    grid-template: 104px auto 122px auto / minmax(0, 1fr);
+  }
+  .cover-desk > * {
+    grid-area: auto;
+  }
+  .tale {
+    font-size: min(17px, 4.25 * var(--vw));
+  }
+  .hall {
+    padding-inline: calc(var(--rim) + 9px);
+  }
+  .guest-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .talks-name {
+    padding: 0 0 0 4px;
+  }
+  .cover .btn.enter {
+    gap: 12px;
+    font-size: 21px;
+  }
+  .guests-head .plaque,
+  .players .plaque {
+    --h: calc(17 * var(--vw));
+    font-size: calc(7.4 * var(--vw));
+  }
+}
+/* 다음 장의 명판이 비칠 자리가 없으면, 다음 장을 볼 때까지 막대 위에 푯말을 세워 둔다 */
+@media (max-aspect-ratio: 1/1) and (max-height: 629px), (max-aspect-ratio: 1/1) and (max-width: 349px),
+  (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 560px) {
+  .sill-link:not(.seen) {
+    display: flex;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 9px);
+    transform: translateX(-50%);
+  }
+  /* 하던 판의 쪽지가 붙어 있으면 푯말이 설 자리도 찼다 */
+  .saved ~ .go .sill-link {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 629px), (max-aspect-ratio: 1/1) and (max-width: 349px) {
+  .logo {
+    height: min(16 * var(--vh), 40 * var(--vw));
+  }
+}
+/* 가로로 들면 로고 아래에 세운다 */
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 560px) {
+  .sill-link:not(.seen) {
+    left: 22%;
+  }
+}
+/* 거기에 쪽지가 붙어 있어도 막대가 넉넉하면 글 옆에 세운다. 글이 세 줄로 접히지 않을 만큼 단추를 줄인다 */
+@media (max-height: 559px) and (min-width: 780px) {
+  .saved ~ .go .btn.enter {
+    width: 268px;
+  }
+  .saved ~ .go .sill-link:not(.seen) {
+    display: flex;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+  }
+}

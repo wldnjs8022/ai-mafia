@@ -1,0 +1,318 @@
+/* 종이로 오려 세운 산장의 단면. 왼쪽에 층 팻말, 가운데에 집, 오른쪽에 뒷마당 */
+.cut {
+  --wall: 11px;
+  --high: 124px;
+  position: relative;
+  isolation: isolate;
+  padding: 22px 0 0;
+  overflow: hidden;
+  background: #27325f url('../art/img/ui/paper.webp') 0 0 / 380px;
+  background-blend-mode: multiply;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 4px 16px rgba(4, 6, 20, 0.8),
+    0 0 0 2px var(--gold),
+    0 0 0 4px #4a2212,
+    0 6px 9px var(--drop);
+}
+/* 하늘에 뿌린 종이 눈 */
+.cut::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 4px 2.4px at 18% 20%, #e9e4f5 90%, transparent),
+    radial-gradient(ellipse 3px 2px at 62% 62%, #cfcbe6 90%, transparent),
+    radial-gradient(ellipse 3.4px 2px at 84% 12%, #e9e4f5 90%, transparent),
+    radial-gradient(ellipse 2.6px 1.8px at 40% 84%, #bdb9da 90%, transparent);
+  background-size:
+    157px 131px,
+    113px 97px,
+    191px 149px,
+    89px 117px;
+}
+.cut-moon {
+  position: absolute;
+  right: 9%;
+  top: 34px;
+  z-index: -1;
+  width: 84px;
+  aspect-ratio: 1;
+  background: #fbe9c0 url('../art/img/ui/paper.webp') 0 0 / 200px;
+  background-blend-mode: multiply;
+  border-radius: 50%;
+  box-shadow: 0 0 26px rgba(251, 233, 192, 0.35);
+}
+/* 뒷마당 너머의 소나무 */
+.cut-pine {
+  position: absolute;
+  right: -14px;
+  bottom: calc(var(--high) + 10px);
+  z-index: -1;
+  width: 172px;
+  height: 262px;
+  background: #1f4a3f url('../art/img/ui/paper.webp') 0 0 / 260px;
+  background-blend-mode: multiply;
+  clip-path: polygon(50% 0, 69% 21%, 61% 20%, 81% 43%, 69% 42%, 92% 67%, 77% 66%, 100% 92%, 57% 91%, 57% 100%, 43% 100%, 43% 91%, 0 92%, 23% 66%, 8% 67%, 31% 42%, 19% 43%, 39% 20%, 31% 21%);
+}
+.cut-pine + .cut-pine {
+  right: 78px;
+  width: 88px;
+  height: 178px;
+  background-color: #2c6152;
+}
+
+.cut-floor {
+  display: grid;
+  grid-template-columns: var(--sign, 96px) minmax(0, 4.2fr) minmax(0, 1.15fr);
+}
+/* 층을 가리키는 종이 화살표 */
+.cut-floor dt {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  width: calc(100% - 20px);
+  margin-left: 12px;
+  padding: 4px 13px 6px 4px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 3px rgba(4, 3, 10, 0.7));
+}
+.cut-floor dt::before {
+  --tip: 13px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cream) url('../art/img/ui/paper.webp') 50% / 300px;
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.cut-floor > dd {
+  display: flex;
+  gap: 7px;
+  padding: var(--wall) var(--wall) 0;
+  background: url('../art/img/ui/wood.webp') 50% 0 / 760px;
+  box-shadow: 0 0 9px rgba(4, 3, 10, 0.7);
+}
+
+/* 방 하나. 안쪽으로 그늘이 져서 상자처럼 깊어 보인다 */
+.cut-room {
+  position: relative;
+  flex: 1;
+  display: block;
+  min-width: 0;
+  height: var(--high);
+  overflow: hidden;
+}
+/* 그림은 방보다 크게 통째로 깔고 방의 벽이 자른다 */
+.cut-room > .pic {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: max(100%, 0.8 * var(--high));
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -46%);
+}
+.cut-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 6px 9px rgba(8, 3, 4, 0.75),
+    inset 5px 0 8px rgba(8, 3, 4, 0.5),
+    inset -5px 0 8px rgba(8, 3, 4, 0.5);
+  pointer-events: none;
+}
+.cut-room b {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  z-index: 1;
+  padding: 1px 10px 2px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 132, 56, 0.9),
+    0 2px 4px rgba(8, 3, 4, 0.7);
+  transform: translateX(-50%);
+}
+
+/* 꼭대기: 눈 쌓인 지붕 밑 */
+.cut-chimney {
+  position: absolute;
+  right: 19%;
+  top: 14%;
+  width: 46px;
+  height: 45%;
+  background:
+    linear-gradient(#ece6f4 0 9px, transparent 9px),
+    repeating-linear-gradient(transparent 0 11px, rgba(20, 8, 10, 0.45) 11px 13px),
+    #6d5a62 url('../art/img/ui/paper.webp') 0 0 / 200px;
+  background-blend-mode: normal, normal, multiply;
+  border-radius: 4px 4px 0 0;
+}
+.cut-floor.attic > dd {
+  position: relative;
+  height: 196px;
+  margin: 0 -5.5%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.cut-roof {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 5px 5px rgba(4, 3, 10, 0.65));
+}
+.cut-roof::before,
+.cut-roof::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../art/img/ui/wood.webp') 50% 60% / 620px;
+  clip-path: polygon(50% 6%, 98% 93%, 95% 100%, 5% 100%, 2% 93%);
+}
+.cut-roof::after {
+  background: #ece6f4 url('../art/img/ui/paper.webp') 0 0 / 300px;
+  background-blend-mode: luminosity;
+  clip-path: polygon(0% 90%, 50% 0%, 100% 90%, 100% 97%, 95.4% 88.9%, 91.8% 84.9%, 88.2% 76.8%, 84.5% 73%, 80.9% 64.6%, 77.3% 59.9%, 73.7% 50.9%, 70.1% 47.7%, 66.5% 39%, 62.8% 34.2%, 59.2% 25.6%, 55.6% 21.9%, 52% 13.9%, 50% 13%, 46.4% 15.4%, 42.8% 24.5%, 39.2% 28.5%, 35.5% 35.1%, 31.9% 44.2%, 28.3% 48.6%, 24.7% 54.7%, 21.1% 62.5%, 17.5% 68.7%, 13.8% 72.8%, 10.2% 82%, 6.6% 88.6%, 3% 92.7%, 0% 97%);
+}
+.cut-room.attic {
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  bottom: 0;
+  height: 74%;
+  clip-path: polygon(50% 0, 100% 52%, 100% 100%, 0 100%, 0 52%);
+}
+
+.cut-room.beds {
+  flex: 2.9;
+  display: flex;
+  gap: 5px;
+}
+.cut-bed {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.cut-bed .pic {
+  position: absolute;
+  left: 50%;
+  width: max(100%, 1.5 * var(--high));
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.cut-floor.first > dd {
+  padding-bottom: var(--wall);
+}
+/* 뒷마당은 바깥이라 벽이 없다 */
+.cut-floor.first > .behind {
+  align-self: end;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.cut-room.yard b {
+  bottom: 20px;
+}
+.cut-room.yard {
+  height: calc(var(--high) + 8px);
+  clip-path: polygon(0 14%, 12% 6%, 30% 9%, 47% 2%, 66% 7%, 84% 0, 100% 6%, 100% 100%, 0 100%);
+}
+
+/* 땅속: 양쪽은 눈 덮인 흙, 가운데는 돌로 쌓은 지하 */
+.cut-floor.below {
+  position: relative;
+  background:
+    linear-gradient(#6b3f2a 0 34%, #55301f 34% 71%, #402216 71%),
+    url('../art/img/ui/paper.webp') 0 0 / 380px;
+  background-blend-mode: multiply;
+}
+.cut-floor.below > dd {
+  padding: 8px var(--wall) var(--wall);
+  background: #75666b url('../art/img/ui/paper.webp') 0 0 / 300px;
+  background-blend-mode: multiply;
+}
+.cut-floor.below::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -15px;
+  z-index: 1;
+  height: 29px;
+  background: #ece6f4 url('../art/img/ui/paper.webp') 0 0 / 300px;
+  background-blend-mode: luminosity;
+  clip-path: polygon(0% 30%, 6.2% 15.9%, 12.5% 10.3%, 18.8% 22.6%, 25% 12.5%, 31.2% 8.8%, 37.5% 22.9%, 43.8% 44.6%, 50% 39.6%, 56.2% 38.1%, 62.5% 15.3%, 68.8% 28.5%, 75% 17.6%, 81.2% 13.3%, 87.5% 10.5%, 93.8% 15%, 100% 30%, 100% 64.8%, 95.5% 68.5%, 90.9% 69.3%, 86.4% 69.6%, 81.8% 92.6%, 77.3% 88.2%, 72.7% 76.2%, 68.2% 72.2%, 63.6% 67.5%, 59.1% 66.6%, 54.5% 96.7%, 50% 77%, 45.5% 74.5%, 40.9% 80.8%, 36.4% 93.2%, 31.8% 82%, 27.3% 96.6%, 22.7% 64.5%, 18.2% 67.1%, 13.6% 79.2%, 9.1% 88.6%, 4.5% 65.5%, 0% 78.3%);
+}
+
+/* 규칙 종이의 폭이 459px 아래일 때(까닭은 rules.css) */
+@media (max-width: 523px), (min-width: 600px) and (max-width: 758px) and (min-height: 800px) {
+  .cut {
+    --wall: 7px;
+    --high: 104px;
+  }
+  .cut-floor {
+    --sign: 57px;
+    grid-template-columns: var(--sign) minmax(0, 4.2fr) minmax(0, 1.1fr);
+  }
+  .cut-floor dt {
+    width: calc(100% - 6px);
+    margin-left: 3px;
+    padding: 4px 8px 5px 2px;
+    font-size: 13px;
+  }
+  .cut-floor dt::before {
+    --tip: 8px;
+  }
+  .cut-floor > dd {
+    gap: 4px;
+  }
+  .cut-floor.attic > dd {
+    height: 138px;
+    margin: 0 -6%;
+  }
+  .cut-room.attic {
+    left: 23%;
+    right: 23%;
+  }
+  .cut-room b {
+    bottom: 5px;
+    padding: 1px 5px 2px;
+    font-size: 13px;
+  }
+  .cut-moon {
+    right: 4%;
+    top: 14px;
+    width: 44px;
+  }
+  .cut-pine {
+    right: -16px;
+    width: 88px;
+    height: 176px;
+  }
+  .cut-pine + .cut-pine {
+    display: none;
+  }
+  .cut-chimney {
+    width: 26px;
+  }
+  .cut-room.yard b {
+    bottom: 16px;
+  }
+}

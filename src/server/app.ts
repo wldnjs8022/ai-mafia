@@ -152,7 +152,7 @@ export async function createApp({ backends, dist, pages }: AppOptions): Promise<
     const { connection, model, prompt } = ((await readBody(req)) ?? {}) as Partial<ThinkRequest>;
     const backend = backends.find((one) => one.id === connection);
     const known = backend?.models.find((one) => one.id === model);
-    if (!backend || !known) throw new Rejected(400, '모르는 모델이에요. 로비로 나가서 모델을 다시 골라 주세요.');
+    if (!backend || !known) throw new Rejected(400, '모르는 모델이에요. 처음 화면으로 나가서 모델을 다시 골라 주세요.');
     if (!isPrompt(prompt)) {
       throw new Rejected(400, '요청을 읽지 못했어요. 화면을 새로고침한 다음 다시 시도해 주세요.');
     }

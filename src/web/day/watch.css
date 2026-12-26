@@ -1,0 +1,24 @@
+/* 내가 죽은 뒤에는 누구를 보고 있든 이름 곁에 남는다. 좁아서 다음 줄로 밀려도 이름과 나란히 선다 */
+.watch h2 .watch-dead {
+  display: inline-block;
+  margin-left: 0;
+  padding: 0 9px 1px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: 2px;
+  color: #f6efff;
+  background: var(--violet);
+  border-radius: 3px;
+}
+/* 죽은 사람이 무엇을 할 수 있는지는 줄이지 않고 다 보여 준다 */
+.watch .watch-over {
+  display: block;
+}
+@media (max-width: 899px) {
+  .watch h2 .watch-dead {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}

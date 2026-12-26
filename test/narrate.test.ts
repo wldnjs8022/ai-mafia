@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calledAt, guessAddressee, nameIn, narrate } from '../src/core/narrate.ts';
+import { calledAt, guessAddressee, hailedIn, nameIn, narrate } from '../src/core/narrate.ts';
 import { HUMAN_ID } from '../src/core/types.ts';
 import { viewFor } from '../src/core/view.ts';
 import { advanceTo, eventsOf, newGame } from './helpers.ts';
@@ -28,6 +28,24 @@ describe('글에서 부른 이름', () => {
       assert.equal(toWhom(text), 'manseok', text);
     }
     assert.equal(toWhom('다들 간밤에 뭐 하셨어요?'), null);
+  });
+
+  it('첫머리에서 불러 세운 사람만 가려낸다. 글 가운데 나온 이름은 그 사람 이야기일 뿐이다', () => {
+    const hailed = (text: string) => hailedIn(text, HUMAN_ID, players);
+    for (const text of ['만석 씨, 왜 자꾸 숫자 얘기만 해요?', '백만석 씨는 어디 계셨어요?', '아 만석 씨 세라 씨 믿어요?']) {
+      assert.equal(hailed(text), 'manseok', text);
+    }
+    for (const text of ['만석 씨가 수상해요', '저는 만석 씨 못 믿겠어요', '세라 말대로 만석 씨, 좀 이상해요', '방에 있었어요']) {
+      assert.equal(hailed(text), null, text);
+    }
+  });
+
+  it('누가 나에게 물은 참이면, 이름부터 나와도 쉼표로 부르지 않는 한 물은 사람에게 하는 대답이다', () => {
+    const hailed = (text: string) => hailedIn(text, HUMAN_ID, players, true);
+    for (const text of ['만석 씨, 정말 경찰이에요?', '아 백만석 씨, 그 말 진짜예요?']) assert.equal(hailed(text), 'manseok', text);
+    for (const text of ['백만석 씨는 좀 수상하지 않아요?', '만석 씨는 왜 그랬을까요?', '백만석, 서하늘이요.', '만석 씨 세라 씨요']) {
+      assert.equal(hailed(text), null, text);
+    }
   });
 
   it('하늘에 맹세한다는 말은 서하늘을 부른 것이 아니다', () => {

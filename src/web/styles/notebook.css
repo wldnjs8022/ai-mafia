@@ -1,129 +1,220 @@
+/* 탐정 수첩. 포도주색 천을 씌운 표지 위에 종이 두 쪽이 놋쇠 고리로 묶여 있다 */
+.notebook {
+  --lip: 15px;
+  --sheet: 1220px;
+  height: min(100%, 800px);
+  padding: var(--lip);
+  background: url('../art/img/ui/cloth.webp') 50% / 620px;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 1px #2a0a0d,
+    inset 0 0 0 5px #471216,
+    inset 0 0 0 6.5px var(--gold),
+    inset 0 0 0 8px rgba(20, 4, 5, 0.6),
+    0 3px 0 #35090d,
+    0 6px 0 #1f0608,
+    0 30px 50px rgba(0, 0, 0, 0.65);
+}
+/* 표지 네 귀퉁이의 놋쇠 */
+.notebook::before {
+  --cap: var(--gilt) 0 1px, var(--gold) 2px 26px, #7d4a16 27px 28.5px, transparent 29px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 0 0, var(--cap)),
+    radial-gradient(circle at 100% 0, var(--cap)),
+    radial-gradient(circle at 0 100%, var(--cap)),
+    radial-gradient(circle at 100% 100%, var(--cap));
+  border-radius: inherit;
+}
+.book-pages {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  height: 100%;
+}
+.book-page {
+  --shade: rgba(92, 44, 26, 0.42), rgba(92, 44, 26, 0.12) 26px, transparent 70px;
+  background:
+    linear-gradient(90deg, var(--shade)),
+    url('../art/img/ui/paper.webp') 0 0 / 380px;
+  border-radius: 3px 10px 10px 3px;
+  /* 아래에 겹쳐 있는 종이들 */
+  box-shadow:
+    1.5px 1.5px 0 #b98f6c,
+    3px 3px 0 #f3dcc3,
+    4px 4px 0 #a9805f,
+    6px 6px 0 #ead0b5,
+    7px 7px 0 #8f684a,
+    2px 8px 12px rgba(20, 5, 5, 0.6);
+}
+.book-page.people {
+  background:
+    linear-gradient(270deg, var(--shade)),
+    url('../art/img/ui/paper.webp') 100% 0 / 380px;
+  border-radius: 10px 3px 3px 10px;
+  box-shadow:
+    -1.5px 1.5px 0 #b98f6c,
+    -3px 3px 0 #f3dcc3,
+    -4px 4px 0 #a9805f,
+    -6px 6px 0 #ead0b5,
+    -7px 7px 0 #8f684a,
+    -2px 8px 12px rgba(20, 5, 5, 0.6);
+}
+.book-page .roll-box {
+  --fade: 26px;
+  flex: 1;
+  padding-inline: 24px 38px;
+}
+.book-page.clues .roll-box {
+  padding-inline: 38px 22px;
+}
+.book-page .roll-more {
+  bottom: -20px;
+}
+/* 쪽지가 몇 장 없어 아래가 비면 눈 덮인 산이 보인다 */
+.book-page.clues .roll-box {
+  display: flex;
+  flex-direction: column;
+}
+.book-blank {
+  flex: 1;
+  margin: 0 -16px;
+  container-type: size;
+}
+@container (min-height: 144px) {
+  .book-blank::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(-0.7 * var(--fade));
+    height: 128px;
+    background: url('../art/img/ui/hills.webp') 100% 100% / max(100%, 540px) auto no-repeat;
+    opacity: 0.8;
+  }
+}
+.book-rings {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  bottom: 22px;
+  z-index: 1;
+  width: 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 38'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg fill='%233a1a10'%3E%3Ccircle cx='7' cy='21' r='4.4'/%3E%3Ccircle cx='39' cy='21' r='4.4'/%3E%3C/g%3E%3Cpath d='M7 24C9 13 37 13 39 24' stroke='%2321100b' stroke-opacity='.4' stroke-width='6'/%3E%3Cpath d='M7 20C9 7 37 7 39 20' stroke='%236b3d12' stroke-width='6'/%3E%3Cpath d='M7 20C9 7 37 7 39 20' stroke='%23d6a045' stroke-width='3.6'/%3E%3Cpath d='M10 14.5C16 9 30 9 36 14.5' stroke='%23fbe9bd' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 46px 38px round;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* 책갈피 끈 */
+.book-ribbon {
+  position: absolute;
+  left: calc(50% + 74px);
+  bottom: -25px;
+  width: 17px;
+  height: 60px;
+  background: linear-gradient(90deg, #7e1c20, #b0302f 40%, #8a2023);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+}
+.book-tabs {
+  display: none;
+}
+
+.notebook h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.3;
+  color: #8d1f22;
+}
+.book-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .book-count {
-  padding-bottom: 8px;
+  padding: 1px 12px 2px;
   font-weight: 700;
   font-size: 15px;
-  border-bottom: 2px solid var(--snow);
-}
-.book-people {
-  display: grid;
-  gap: 2px;
-}
-.book-people > li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 4px 16px;
-  padding: 9px 0;
-  border-bottom: 2px solid var(--snow);
-}
-.book-face {
-  width: 52px;
-  height: 56px;
-  overflow: hidden;
+  color: var(--cream);
+  background: var(--wine);
   border-radius: 4px;
 }
-.book-people .dead .book-face {
-  filter: grayscale(1) contrast(0.7);
-}
-.book-people .dead .book-name b {
-  text-decoration: line-through;
-}
-.book-name span {
-  margin-left: 8px;
-  padding: 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  background: var(--yellow);
-}
-.book-fact,
-.book-claim {
-  font-size: 15px;
-  line-height: 1.5;
-}
-/* 진짜인지 모르는 말이라 드러난 사실과는 다르게 적는다 */
-.book-claim {
-  font-weight: 700;
-}
-.book-votes {
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ash);
-}
-.book-mark {
-  padding: 0 14px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--paper);
-  background: var(--coal);
-}
-.book-mark.on {
-  color: var(--ink);
-  background: var(--yellow);
-}
-.book-said {
-  font-size: 15px;
-  line-height: 1.55;
-}
-.book-said summary {
-  padding: 6px 0;
-  font-weight: 700;
-  cursor: pointer;
-}
-.book-said h3 {
-  margin-top: 6px;
-  font-weight: 700;
-  color: var(--red);
-}
-.book-said p {
+.book-top + .dialog-note {
   margin-top: 4px;
 }
-.book-said span {
-  margin-right: 8px;
-  color: var(--ash);
-}
-.book-clues {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-  margin-top: 20px;
-}
-.book-clues section {
-  padding: 12px 16px 14px;
-  font-size: 15px;
-  line-height: 1.55;
-  background: #efede4;
-}
-.book-clues .private {
-  color: #fff;
-  background: var(--violet);
-}
-.book-clues h3 {
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 20px;
-}
-.book-clues p {
-  margin-top: 8px;
-}
-.book-clues b {
-  display: block;
-  font-size: 14px;
-  color: var(--red);
-}
-.book-clues .private b {
-  color: var(--yellow);
-}
-@media (max-width: 899px) {
-  .book-people > li {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 4px 12px;
+
+/* 한 쪽씩 넘겨 보는 수첩. 고리는 위에 있고 아래의 색인표로 쪽을 넘긴다 */
+@media (max-width: 699px), (max-width: 899px) and (min-height: 501px) {
+  .notebook {
+    --lip: 9px;
+    height: 100%;
+    padding-bottom: 58px;
+    border-radius: 16px;
   }
-  .book-face {
-    width: 44px;
-    height: 48px;
+  .book-pages {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .book-mark {
-    grid-column: 2;
-    justify-self: start;
+  .at-people .clues,
+  .at-clues .people {
+    display: none;
+  }
+  .notebook .book-page {
+    background: var(--paper) url('../art/img/ui/paper.webp') 0 0 / 380px;
+    border-radius: 6px;
+    box-shadow:
+      0 2px 0 #b98f6c,
+      0 4px 0 #f3dcc3,
+      0 5px 0 #a9805f,
+      0 7px 0 #ead0b5,
+      0 8px 0 #8f684a;
+  }
+  .notebook .book-page .roll-box {
+    --fade: 24px;
+    padding: 34px 15px var(--fade);
+  }
+  .book-page .roll-more {
+    bottom: 4px;
+  }
+  .book-rings {
+    left: 16px;
+    right: 16px;
+    top: -10px;
+    bottom: auto;
+    width: auto;
+    height: 38px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 38'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='13' cy='27' r='4' fill='%233a1a10'/%3E%3Cpath d='M15 27C24 18 22 5 13 4' stroke='%2321100b' stroke-opacity='.35' stroke-width='5'/%3E%3Cpath d='M13 27C22 18 20 5 11 4' stroke='%236b3d12' stroke-width='5'/%3E%3Cpath d='M13 27C22 18 20 5 11 4' stroke='%23d6a045' stroke-width='3'/%3E%3Cpath d='M17 20C19.5 14 18 8 14 6' stroke='%23fbe9bd' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 26px 38px round;
+    transform: none;
+  }
+  .book-ribbon {
+    display: none;
+  }
+  .book-tabs {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 5px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .book-tabs button {
+    height: 46px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--ink);
+    background: #e0b98f url('../art/img/ui/paper.webp') 0 0 / 380px;
+    background-blend-mode: multiply;
+    border-radius: 0 0 10px 10px;
+    box-shadow:
+      inset 0 7px 6px -4px rgba(40, 14, 8, 0.55),
+      0 2px 3px rgba(20, 5, 5, 0.6);
+  }
+  .book-tabs button[aria-pressed='true'] {
+    color: #8d1f22;
+    background-color: #fff;
+    box-shadow: 0 3px 4px rgba(20, 5, 5, 0.7);
   }
 }
